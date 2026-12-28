@@ -40,6 +40,33 @@
   };
 
   var forge = null;
+  var MODEL_PRESETS = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+
+  function syncModelSelector(modelName) {
+    var selectEl = $('selectModelPreset');
+    var customWrap = $('customModelWrap');
+    var inputEl = $('inputModelName');
+    if (!selectEl || !customWrap || !inputEl) return;
+    var clean = String(modelName || 'gemini-2.5-flash').trim();
+    if (MODEL_PRESETS.indexOf(clean) !== -1) {
+      selectEl.value = clean;
+      inputEl.value = clean;
+      customWrap.classList.add('hidden');
+    } else {
+      selectEl.value = 'custom';
+      inputEl.value = clean;
+      customWrap.classList.remove('hidden');
+    }
+  }
+
+  function getSelectedModelName() {
+    var selectEl = $('selectModelPreset');
+    var inputEl = $('inputModelName');
+    if (selectEl && selectEl.value !== 'custom') {
+      return selectEl.value;
+    }
+    return ((inputEl && inputEl.value) ? inputEl.value : 'gemini-2.5-flash').trim();
+  }
 
   function $(id) {
     return document.getElementById(id);
@@ -180,7 +207,7 @@
     $('toggleSound').setAttribute('aria-checked', String(Boolean(s.soundEnabled)));
     $('toggleHaptics').setAttribute('aria-checked', String(Boolean(s.hapticsEnabled)));
 
-    $('inputModelName').value = s.modelName || 'gemini-2.5-flash';
+    syncModelSelector(s.modelName || 'gemini-2.5-flash');
     $('apiKeyStatusNote').textContent = s.hasApiKey
       ? ('Saved key: ' + (s.maskedApiKey || '••••••••') + ' (leave blank to keep current key)')
       : 'No API key saved yet. Classic & secret offline recipes work anytime.';
@@ -205,14 +232,23 @@
 
   function renderTopBarProfile() {
     var p = appState.profile;
-    $('topFoundCount').textContent = formatNumber(appState.elementsMap.size) + ' found';
+    var stats = (p && p.stats) ? p.stats : {};
+    var offElFound = stats.offlineElementsFound !== undefined ? stats.offlineElementsFound : appState.elementsMap.size;
+    var offElTotal = stats.offlineElementsTotal || 306;
+    var offRecFound = stats.offlineRecipesFound || 0;
+    var offRecTotal = stats.offlineRecipesTotal || 492;
+    var aiFound = stats.discoveredAi || 0;
+
+    var countText = formatNumber(offElFound) + '/' + formatNumber(offElTotal);
+    if (aiFound > 0) countText += ' +' + formatNumber(aiFound) + ' AI';
+    $('topFoundCount').textContent = countText;
     if (!p) return;
 
     $('topAvatarEmoji').textContent = p.avatarEmoji || '⚗️';
     $('btnProfile').className = 'avatar-btn frame-' + (p.frameId || 'clean');
 
-    var rankTitle = (p.rank && p.rank.title) ? p.rank.title : 'Novice';
-    $('topRankSubtitle').textContent = (p.nickname || 'Alchemist') + ' · ' + rankTitle;
+    $('topRankSubtitle').textContent =
+      (p.nickname || 'Alchemist') + ' · ' + formatNumber(offRecFound) + '/' + formatNumber(offRecTotal) + ' recipes';
 
     var pending = (p.stats && p.stats.pendingClaims) ? p.stats.pendingClaims : 0;
     $('topMedalDot').classList.toggle('hidden', pending <= 0);
@@ -694,11 +730,15 @@
 
   function renderCollectionModal() {
     var stats = (appState.profile && appState.profile.stats) ? appState.profile.stats : {};
+    var offElFound = stats.offlineElementsFound !== undefined ? stats.offlineElementsFound : appState.elementsMap.size;
+    var offElTotal = stats.offlineElementsTotal || 306;
+    var offRecFound = stats.offlineRecipesFound || 0;
+    var offRecTotal = stats.offlineRecipesTotal || 492;
     $('collectionSummaryBar').textContent =
-      formatNumber(appState.elementsMap.size) + ' Found · Classic ' +
-      formatNumber(stats.discoveredBase || 0) + '/' + formatNumber(stats.totalBase || 0) +
-      ' · Secrets ' + (stats.discoveredSecrets || 0) + '/' + (stats.totalSecrets || 6) +
-      ' · AI ' + formatNumber(stats.discoveredAi || 0);
+      'Elements: ' + formatNumber(offElFound) + '/' + formatNumber(offElTotal) +
+      ' · Recipes: ' + formatNumber(offRecFound) + '/' + formatNumber(offRecTotal) +
+      ' · Secrets: ' + (stats.discoveredSecrets || 0) + '/' + (stats.totalSecrets || 6) +
+      ' · AI: ' + formatNumber(stats.discoveredAi || 0);
 
     var isSecrets = appState.collectionFilter === 'secrets';
     $('collectionSearchWrap').classList.toggle('hidden', isSecrets);
@@ -1207,9 +1247,26 @@
       });
     });
 
+    $('selectModelPreset').addEventListener('change', function (ev) {
+      var val = ev.target.value;
+      var customWrap = $('customModelWrap');
+      var inputEl = $('inputModelName');
+      if (val === 'custom') {
+        customWrap.classList.remove('hidden');
+        if (MODEL_PRESETS.indexOf(inputEl.value.trim()) !== -1) {
+          inputEl.value = '';
+        }
+        inputEl.focus();
+      } else {
+        customWrap.classList.add('hidden');
+        inputEl.value = val;
+      }
+      if (global.SFX) global.SFX.tap();
+    });
+
     $('btnSaveApi').addEventListener('click', function () {
       var rawKey = ($('inputApiKey').value || '').trim();
-      var modelName = ($('inputModelName').value || '').trim();
+      var modelName = getSelectedModelName();
       var keepExisting = rawKey.length === 0 && appState.settings.hasApiKey;
       global.NativeBridge.saveApiConfig(rawKey, modelName, keepExisting).then(function (res) {
         if (res.settings) appState.settings = res.settings;
@@ -1221,7 +1278,7 @@
 
     $('btnTestApi').addEventListener('click', function () {
       var candidateKey = ($('inputApiKey').value || '').trim();
-      var candidateModel = ($('inputModelName').value || '').trim();
+      var candidateModel = getSelectedModelName();
       showApiStatus(true, 'Testing connection to Gemini...');
       global.NativeBridge.testApiKey(candidateKey, candidateModel).then(function (res) {
         showApiStatus(Boolean(res.ok), res.message || 'Test completed.');

@@ -108,7 +108,7 @@
       var wbRect = workbenchEl.getBoundingClientRect();
       // Reserve room for top padding, bottom status strip & floating toolbars
       var availW = Math.max(220, wbRect.width - 20);
-      var availH = Math.max(210, wbRect.height - 122);
+      var availH = Math.max(204, wbRect.height - 134);
       var size = Math.max(220, Math.min(340, Math.min(availW, availH)));
       state.stageSize = Math.floor(size);
 
@@ -232,7 +232,7 @@
         var tag = meta.isSecret
           ? 'SECRET! '
           : (meta.isAiFirst ? 'AI ★ ' : (meta.isNew ? 'NEW ' : ''));
-        statusTextEl.textContent = tag + emoji + ' ' + resData.name + ' (drag to slot)';
+        statusTextEl.textContent = tag + emoji + ' ' + resData.name + ' · Drag to slot';
         if (count >= 2) {
           mixStripBtnEl.textContent = 'MIX (' + count + ')';
           mixStripBtnEl.classList.remove('hidden');
@@ -247,13 +247,13 @@
         centerContentEl.innerHTML =
           '<span class="hex-center-mix-label">MIX</span>' +
           '<span class="hex-center-mix-sub">' + count + ' / 6</span>';
-        statusTextEl.textContent = count + ' elements ready — replace any slot by dragging';
+        statusTextEl.textContent = count + ' / 6 ready · Tap MIX';
         mixStripBtnEl.classList.add('hidden');
       } else {
         centerSlotEl.className = 'hex-node hex-center idle';
         centerContentEl.innerHTML =
           '<span class="hex-center-hint">' + (count === 1 ? 'Add 1+' : 'Add 2+') + '</span>';
-        statusTextEl.textContent = 'Tap or drag 2–6 elements into the ring';
+        statusTextEl.textContent = 'Tap or drag 2–6 elements';
         mixStripBtnEl.classList.add('hidden');
       }
     }

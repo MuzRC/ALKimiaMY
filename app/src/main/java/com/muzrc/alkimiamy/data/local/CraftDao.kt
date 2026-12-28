@@ -82,6 +82,12 @@ interface CraftDao {
     @Query("SELECT COUNT(*) FROM elements WHERE source IN ('starter', 'base') AND isSecret = 0 AND discovered = 1")
     suspend fun countDiscoveredBaseElements(): Int
 
+    @Query("SELECT COUNT(*) FROM elements WHERE source IN ('starter', 'base')")
+    suspend fun countTotalAllBaseElements(): Int
+
+    @Query("SELECT COUNT(*) FROM elements WHERE source IN ('starter', 'base') AND discovered = 1")
+    suspend fun countDiscoveredAllBaseElements(): Int
+
     @Query("SELECT COUNT(*) FROM elements WHERE source = 'ai' AND discovered = 1")
     suspend fun countDiscoveredAiElements(): Int
 
@@ -134,6 +140,12 @@ interface CraftDao {
 
     @Query("SELECT COUNT(*) FROM recipes WHERE source = 'base' AND isSecret = 0")
     suspend fun countBaseRecipes(): Int
+
+    @Query("SELECT COUNT(*) FROM recipes WHERE source = 'base'")
+    suspend fun countTotalAllBaseRecipes(): Int
+
+    @Query("SELECT COUNT(*) FROM recipes WHERE source = 'base' AND discoveredByPlayer = 1")
+    suspend fun countDiscoveredAllBaseRecipes(): Int
 
     @Query(
         "SELECT r.* FROM recipes r " +

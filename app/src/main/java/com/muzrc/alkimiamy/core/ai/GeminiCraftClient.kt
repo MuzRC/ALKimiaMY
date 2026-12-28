@@ -111,6 +111,7 @@ class GeminiCraftClient {
         disableThinking: Boolean
     ): AiCraftResponse {
         var connection: HttpURLConnection? = null
+        var phase = "connect"
         return try {
             val encodedModel = URLEncoder.encode(modelName, "UTF-8")
             val url = URL("$BASE_URL/$encodedModel:generateContent")
@@ -121,9 +122,12 @@ class GeminiCraftClient {
                 doInput = true
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json; charset=UTF-8")
-                setRequestProperty("Connection", "close")
                 setRequestProperty("x-goog-api-key", apiKey)
             }
+
+            // Explicit connect phase so DNS/TLS timeout is clearly distinguished from model read timeout
+            connection.connect()
+            phase = "send"
 
             val requestBody = buildCraftPayload(elements, existingHints, disableThinking)
             OutputStreamWriter(connection.outputStream, StandardCharsets.UTF_8).use { writer ->
@@ -131,6 +135,7 @@ class GeminiCraftClient {
                 writer.flush()
             }
 
+            phase = "read"
             val code = connection.responseCode
             val bodyText = readStream(if (code in 200..299) connection.inputStream else connection.errorStream)
 
@@ -143,9 +148,13 @@ class GeminiCraftClient {
 
             parseCraftResponse(bodyText)
         } catch (_: SocketTimeoutException) {
-            AiCraftResponse.TimedOut("AI took too long to respond (timeout). You can try again.")
+            when (phase) {
+                "connect" -> AiCraftResponse.TimedOut("Connection timeout (slow internet/DNS). Check line & retry.")
+                "send" -> AiCraftResponse.TimedOut("Upload timeout on slow connection. Check line & retry.")
+                else -> AiCraftResponse.TimedOut("AI read timeout (>25s). Try gemini-2.5-flash-lite in Settings.")
+            }
         } catch (e: IOException) {
-            AiCraftResponse.TimedOut("Unstable connection (${e.javaClass.simpleName}). Try again.")
+            AiCraftResponse.TimedOut("Network interrupted during $phase (${e.javaClass.simpleName}). Retry.")
         } catch (e: Exception) {
             AiCraftResponse.ServerRejected(
                 0,

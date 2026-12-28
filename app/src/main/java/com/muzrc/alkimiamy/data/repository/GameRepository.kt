@@ -238,7 +238,12 @@ class GameRepository private constructor(context: Context) {
                 "Try mixing ${elA.emoji} ${elA.name} with itself!"
             elA != null && elB != null -> {
                 val catLabel = elB.category.replaceFirstChar { it.titlecase(Locale.US) }
-                "Try mixing ${elA.emoji} ${elA.name} with a $catLabel element."
+                val isStarterCatName = elB.category in setOf("water", "fire", "wind", "earth")
+                if (isStarterCatName && elB.id != elB.category) {
+                    "Try mixing ${elA.emoji} ${elA.name} with a $catLabel-category element (not basic $catLabel)."
+                } else {
+                    "Try mixing ${elA.emoji} ${elA.name} with a $catLabel-category element."
+                }
             }
             else -> "Experiment by filling 2 to 6 slots in the Hex Forge."
         }
@@ -580,6 +585,10 @@ class GameRepository private constructor(context: Context) {
         val discoveredTotal = dao.countDiscoveredElements()
         val discoveredBase = dao.countDiscoveredBaseElements()
         val totalBase = dao.countTotalBaseElements()
+        val offlineElementsFound = dao.countDiscoveredAllBaseElements()
+        val offlineElementsTotal = dao.countTotalAllBaseElements()
+        val offlineRecipesFound = dao.countDiscoveredAllBaseRecipes()
+        val offlineRecipesTotal = dao.countTotalAllBaseRecipes()
         val discoveredAi = dao.countDiscoveredAiElements()
         val discoveredSecrets = dao.countDiscoveredSecretElements()
         val totalSecrets = dao.countTotalSecretElements()
@@ -613,6 +622,10 @@ class GameRepository private constructor(context: Context) {
                 put("discoveredBase", discoveredBase)
                 put("totalBase", totalBase)
                 put("basePercent", basePercent)
+                put("offlineElementsFound", offlineElementsFound)
+                put("offlineElementsTotal", offlineElementsTotal)
+                put("offlineRecipesFound", offlineRecipesFound)
+                put("offlineRecipesTotal", offlineRecipesTotal)
                 put("discoveredAi", discoveredAi)
                 put("discoveredSecrets", discoveredSecrets)
                 put("totalSecrets", totalSecrets)

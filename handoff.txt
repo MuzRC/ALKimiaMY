@@ -73,7 +73,7 @@ PANDUAN HANDOFF AI - PROJEK ALKimiaMY
 ├── .github
 │   └── workflows
 │       └── build-apk.yml                        [SUDAH DIJANA - Hotfix CI]
-├── handoff.txt                                  [SUDAH DIJANA - v1.1 Hex Part 2]
+├── handoff.txt                                  [SUDAH DIJANA - v1.1.1 Polish]
 ├── README.md                                    [SUDAH DIJANA - Fasa 6]
 ├── version.json                                 [AUTO-DIJANA CI]
 ├── build.gradle.kts                             [SUDAH DIJANA - Fasa 1]
@@ -89,13 +89,13 @@ PANDUAN HANDOFF AI - PROJEK ALKimiaMY
             ├── AndroidManifest.xml              [SUDAH DIJANA - Fasa 6]
             ├── assets
             │   └── web
-            │       ├── index.html               [SUDAH DIJANA - v1.1 Hex Part 2]
+            │       ├── index.html               [SUDAH DIJANA - v1.1.1 Polish]
             │       ├── css
-            │       │   └── style.css            [SUDAH DIJANA - v1.1 Hex Part 2]
+            │       │   └── style.css            [SUDAH DIJANA - v1.1.1 Polish]
             │       ├── js
-            │       │   ├── app.js               [SUDAH DIJANA - v1.1 Hex Part 2]
+            │       │   ├── app.js               [SUDAH DIJANA - v1.1.1 Polish]
             │       │   ├── bridge.js            [SUDAH DIJANA - v1.1 Hex Part 2]
-            │       │   ├── drag-drop.js         [SUDAH DIJANA - v1.1 Hex Part 2]
+            │       │   ├── drag-drop.js         [SUDAH DIJANA - v1.1.1 Polish]
             │       │   ├── icons.js             [SUDAH DIJANA - Fasa 4]
             │       │   ├── sfx.js               [SUDAH DIJANA - v1.1 Hex Part 2]
             │       │   ├── scene3d.js           [SUDAH DIJANA - v1.1 Hex Part 2]
@@ -116,7 +116,7 @@ PANDUAN HANDOFF AI - PROJEK ALKimiaMY
             │               │   │   ├── AchievementDefinitions.kt    [SUDAH DIJANA - v1.1 Hex Part 1]
             │               │   │   └── AchievementManager.kt        [SUDAH DIJANA - v1.1 Hex Part 1]
             │               │   ├── ai
-            │               │   │   └── GeminiCraftClient.kt         [SUDAH DIJANA - v1.1 Hex Part 1]
+            │               │   │   └── GeminiCraftClient.kt         [SUDAH DIJANA - v1.1.1 Polish]
             │               │   ├── backup
             │               │   │   └── BackupManager.kt             [SUDAH DIJANA - v1.1 Hex Part 1]
             │               │   ├── craft
@@ -130,11 +130,11 @@ PANDUAN HANDOFF AI - PROJEK ALKimiaMY
             │               │       └── GitHubUpdateManager.kt       [SUDAH DIJANA - Fasa 6]
             │               ├── data
             │               │   ├── local
-            │               │   │   ├── CraftDao.kt                  [SUDAH DIJANA - v1.1 Hex Part 1]
+            │               │   │   ├── CraftDao.kt                  [SUDAH DIJANA - v1.1.1 Polish]
             │               │   │   ├── CraftDatabase.kt             [SUDAH DIJANA - v1.1 Hex Part 1]
             │               │   │   └── CraftEntities.kt             [SUDAH DIJANA - v1.1 Hex Part 1]
             │               │   └── repository
-            │               │       └── GameRepository.kt            [SUDAH DIJANA - v1.1 Hex Part 1]
+            │               │       └── GameRepository.kt            [SUDAH DIJANA - v1.1.1 Polish]
             │               └── service
             │                   └── ApkDownloadService.kt            [SUDAH DIJANA - Fasa 6]
             └── res
@@ -177,9 +177,16 @@ REKOD SENARAI KERJA (WAJIB DIKEMASKINI)
     - drag-drop.js: Pengurus Hex Forge penuh (tap isi slot kosong, drag tindih/ganti mana-mana slot, swap slot, kekal slot selepas MIX, seret hasil tengah ke slot luar, Auto-Tidy rapat ikut arah jam, Sweep + Undo, auto-save workspace hex_slot_0..5).
     - bridge.js (timeout craft/craftMany 48s), sfx.js (secretDiscovery fanfare), scene3d.js (streamToCenter & letupan nova rahsia), app.js (pemasa AI "Mixing Xs", butang Retry pada timeout, paparan Collection -> Secrets 0/6).
 
+- Patch v1.1.1 Polish, Kaunter & Dropdown Model Gemini (ALKimiaMY-v1.1.1-ui-polish.zip — 8 fail):
+  * Dropdown pilihan model Gemini di kawasan API Key Settings (gemini-2.5-flash-lite, gemini-2.5-flash, gemini-2.0-flash + Custom model... manual) dalam index.html, style.css & app.js.
+  * Kaunter kemajuan offline X/306 elemen (+ Y AI) dan Y/492 resipi di Bar Atas serta panel Collection (CraftDao.kt, GameRepository.kt, app.js).
+  * Ayat Hint offline diperjelas (bezakan kategori Water/Fire/Wind/Earth daripada elemen asas, cth. "Water-category element (not basic Water)").
+  * Posisi Hint banner (bottom: 62px) & Toast stack (top: 6px) dialih supaya tidak lagi menutup Slot #1 Hex Forge; teks status strip dipendekkan ("X / 6 ready · Tap MIX") agar tidak terpotong "...".
+  * GeminiCraftClient.kt: buang header Connection: close untuk guna semula soket TLS keep-alive dan bezakan diagnostik Connect/DNS timeout vs AI Read timeout.
+
 ### 2. SEDANG DILAKSANAKAN
-- Pengguna mengekstrak kedua-dua zip (ALKimiaMY-v1.1-hex-part1-backend.zip dan ALKimiaMY-v1.1-hex-part2-ui.zip) serta push ke branch main MuzRC/ALKImiaMY.
+- Pengguna mengekstrak ALKimiaMY-v1.1.1-ui-polish.zip ke repo lokal dan push ke branch main MuzRC/ALKImiaMY.
 
 ### 3. DALAM PERANCANGAN
-- Sahkan binaan GitHub Actions hijau penuh (termasuk Migration 1->2 apabila dikemas kini di atas APK v1.0.2 sedia ada).
-- Uji Hex Forge (2..6 slot, ganti/tindih slot, 6 resipi rahsia, medal Secret Grimoire & Hex Architect, serta kepantasan BYOK tanpa timeout) pada Realme 9i dan tablet Android 8.
+- Uji pemilihan dropdown model (termasuk gemini-2.5-flash-lite) & diagnostik rangkaian BYOK pada sambungan Wi-Fi/data stabil.
+- Uji paparan kaunter X/306 & Y/492, posisi Hint/Toast tanpa tindih Slot #1, serta 6 resipi rahsia pada Realme 9i dan tablet Android 8.

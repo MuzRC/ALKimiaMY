@@ -375,17 +375,17 @@ button, input {
   color: var(--text-muted);
 }
 
-/* Hint banner */
+/* Hint banner — sits cleanly above bottom toolbar so it NEVER covers Slot #1 */
 .hint-banner {
   position: absolute;
-  top: 10px;
+  bottom: 62px;
   left: 12px;
   right: 12px;
   z-index: 14;
   background: var(--surface-elev);
   border: 1.5px solid var(--gold);
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 9px 12px;
   box-shadow: var(--shadow-md);
   display: flex;
   align-items: center;
@@ -714,11 +714,11 @@ button, input {
 
 .toast-stack {
   position: fixed;
-  top: 66px;
+  top: 6px;
   left: 50%;
   transform: translateX(-50%);
-  width: 92%;
-  max-width: 400px;
+  width: 94%;
+  max-width: 420px;
   z-index: 80;
   pointer-events: none;
   display: flex;
@@ -1632,7 +1632,7 @@ button, input {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 6px 10px 4px 10px;
+  padding: 16px 10px 4px 10px;
   pointer-events: none;
 }
 
@@ -1910,7 +1910,7 @@ button, input {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 240px;
+  max-width: 100%;
 }
 
 .mix-strip-btn {
@@ -2041,4 +2041,25 @@ body.theme-dark .secret-card.unlocked .secret-count-badge {
   .secret-card {
     width: calc(50% - 10px);
   }
+}
+
+
+/* ================= DROPDOWN SELECT (v1.1.1) ================= */
+
+.select-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-btn);
+  font-weight: 600;
+  outline: none;
+}
+
+.select-input:focus {
+  border-color: var(--primary);
 }
