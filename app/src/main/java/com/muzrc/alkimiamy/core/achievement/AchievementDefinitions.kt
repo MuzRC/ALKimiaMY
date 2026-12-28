@@ -7,14 +7,14 @@ data class AchievementSpec(
     val group: String, // "discovery" | "mastery" | "secret"
     val icon: String,
     val unitSuffix: String,
-    val thresholds: List<Int> // Always 5 tiers: Bronze, Silver, Gold, Platinum, Mythic
+    val thresholds: List<Int>
 )
 
 data class PlayerRankInfo(
     val title: String,
     val levelIndex: Int,
     val currentThreshold: Int,
-    val nextThreshold: Int? // null if max rank
+    val nextThreshold: Int?
 )
 
 data class AvatarOption(
@@ -60,7 +60,7 @@ object AchievementDefinitions {
         AvatarFrameSpec("silver", "Silver Ring", 12),
         AvatarFrameSpec("gold", "Gold Ring", 25),
         AvatarFrameSpec("platinum", "Platinum Ring", 45),
-        AvatarFrameSpec("cosmic", "Cosmic Halo", 70)
+        AvatarFrameSpec("cosmic", "Cosmic Halo", 75)
     )
 
     private val RANKS: List<Pair<Int, String>> = listOf(
@@ -75,7 +75,7 @@ object AchievementDefinitions {
     )
 
     val ALL: List<AchievementSpec> = listOf(
-        // --- Discovery (6 tracks) ---
+        // --- Discovery (7 tracks) ---
         AchievementSpec(
             id = "total_elements",
             title = "Grand Collector",
@@ -93,6 +93,15 @@ object AchievementDefinitions {
             icon = "\u2697\uFE0F",
             unitSuffix = "",
             thresholds = listOf(25, 250, 1000, 5000, 20000)
+        ),
+        AchievementSpec(
+            id = "hex_architect",
+            title = "Hex Architect",
+            description = "Complete 3 to 6 element mixes in Hex Forge",
+            group = "discovery",
+            icon = "\u269B\uFE0F",
+            unitSuffix = "",
+            thresholds = listOf(5, 25, 75, 200, 500)
         ),
         AchievementSpec(
             id = "base_completion",
@@ -205,11 +214,20 @@ object AchievementDefinitions {
             thresholds = listOf(10, 30, 75, 150, 250)
         ),
 
-        // --- Secret / Long-Term Grind (4 tracks) ---
+        // --- Secret / Special Grimoire (5 tracks) ---
+        AchievementSpec(
+            id = "secret_grimoire",
+            title = "Secret Grimoire",
+            description = "Unlock the 6 legendary 5–6 element secret recipes",
+            group = "secret",
+            icon = "\uD83D\uDCDC",
+            unitSuffix = "",
+            thresholds = listOf(1, 2, 3, 4, 6)
+        ),
         AchievementSpec(
             id = "double_trouble",
             title = "Double Trouble",
-            description = "Combine an element with itself",
+            description = "Combine identical elements in the forge",
             group = "secret",
             icon = "\u2728",
             unitSuffix = "",
@@ -218,7 +236,7 @@ object AchievementDefinitions {
         AchievementSpec(
             id = "clean_freak",
             title = "Clean Freak",
-            description = "Sweep the workbench clean",
+            description = "Sweep the Hex Forge clean",
             group = "secret",
             icon = "\uD83D\uDCA8",
             unitSuffix = "",

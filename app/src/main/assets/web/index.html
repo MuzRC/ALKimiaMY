@@ -31,22 +31,42 @@
       </button>
     </header>
 
-    <!-- MAIN PLAY AREA (Portrait: stacked; Tablet Landscape: 2 columns) -->
+    <!-- MAIN PLAY AREA -->
     <main id="playArea" class="play-area">
-      <!-- HYBRID 3D WORKBENCH -->
-      <section id="workbenchSection" class="workbench-section" aria-label="Crafting Workbench">
+      <!-- HEX FORGE WORKBENCH (Choice A: 6 Outer Slots + 1 Center MIX/Result Hex) -->
+      <section id="workbenchSection" class="workbench-section" aria-label="Hex Forge">
         <canvas id="bgCanvas" class="bg-canvas"></canvas>
-        <div id="workbenchCards" class="workbench-cards"></div>
+
+        <!-- HEX FORGE RING -->
+        <div id="hexForgeWrap" class="hex-forge-wrap">
+          <div id="hexForgeStage" class="hex-forge-stage">
+            <svg id="hexLinksSvg" class="hex-links-svg" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+            <!-- 6 outer slots created by drag-drop.js -->
+            <div id="hexOuterSlots" class="hex-outer-slots"></div>
+
+            <!-- Center hexagon: MIX trigger OR crafted Result (draggable onto outer slots) -->
+            <button id="hexCenterSlot" class="hex-node hex-center idle" type="button" aria-label="Hex Forge Center">
+              <svg class="hex-bg-svg" viewBox="0 0 100 100" aria-hidden="true">
+                <polygon class="hex-poly" points="50,3 93,26.5 93,73.5 50,97 7,73.5 7,26.5"/>
+              </svg>
+              <div id="hexCenterContent" class="hex-center-content">
+                <span class="hex-center-hint">Add 2+</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Compact Result / Action bar directly below the ring -->
+          <div id="hexStatusStrip" class="hex-status-strip">
+            <span id="hexStatusText" class="hex-status-text">Tap or drag 2–6 elements into the ring</span>
+            <button id="btnMixAction" class="mix-strip-btn hidden" type="button">MIX</button>
+          </div>
+        </div>
 
         <!-- FIRST-TIME ONBOARDING CUE -->
         <div id="onboardingHint" class="onboarding-hint hidden" aria-live="polite">
           <div class="onboarding-card">
-            <div class="onboarding-visual">
-              <span class="ob-chip">💧 Water</span>
-              <span class="ob-arrow">➜</span>
-              <span class="ob-chip">🔥 Fire</span>
-            </div>
-            <p class="onboarding-text">Drag elements onto the canvas and drop one onto another to craft.</p>
+            <p class="onboarding-text">Tap or drag 2 to 6 elements into the Hex Forge, then tap <strong>MIX</strong>. Drag new chips onto any slot to replace it!</p>
           </div>
         </div>
 
@@ -57,12 +77,12 @@
           <button id="btnCloseHint" class="hint-close" type="button" aria-label="Dismiss hint">✕</button>
         </div>
 
-        <!-- FLOATING WORKBENCH TOOLBARS (Left: Menu + Collection | Right: Hint, Auto-Tidy, Sweep, Sound) -->
+        <!-- FLOATING WORKBENCH TOOLBARS -->
         <div class="floating-toolbar floating-left">
           <button id="btnMenu" class="tool-btn" type="button" aria-label="Settings and Menu" title="Settings">
             <span id="iconMenu" class="tool-svg"></span>
           </button>
-          <button id="btnCollection" class="tool-btn" type="button" aria-label="Collection Encyclopedia" title="Collection">
+          <button id="btnCollection" class="tool-btn" type="button" aria-label="Collection and Secrets" title="Collection">
             <span id="iconCollection" class="tool-svg"></span>
           </button>
         </div>
@@ -71,10 +91,10 @@
           <button id="btnHint" class="tool-btn" type="button" aria-label="Get Offline Hint" title="Hint">
             <span id="iconHint" class="tool-svg"></span>
           </button>
-          <button id="btnAutoTidy" class="tool-btn" type="button" aria-label="Auto Tidy Cards" title="Auto-Tidy">
+          <button id="btnAutoTidy" class="tool-btn" type="button" aria-label="Compact Slots Clockwise" title="Auto-Tidy">
             <span id="iconTidy" class="tool-svg"></span>
           </button>
-          <button id="btnSweep" class="tool-btn" type="button" aria-label="Clear Workbench" title="Sweep Workbench">
+          <button id="btnSweep" class="tool-btn" type="button" aria-label="Clear Hex Forge" title="Sweep Forge">
             <span id="iconSweep" class="tool-svg"></span>
           </button>
           <button id="btnSound" class="tool-btn" type="button" aria-label="Toggle Sound" title="Sound">
@@ -103,7 +123,7 @@
             <input id="drawerSearch" class="search-input" type="search" placeholder="Search..." autocomplete="off" spellcheck="false">
             <button id="btnClearSearch" class="search-clear hidden" type="button" aria-label="Clear search">✕</button>
           </div>
-          <button id="btnTrash" class="ctrl-btn trash-btn icon-only" type="button" aria-label="Drop card here to remove" title="Trash">
+          <button id="btnTrash" class="ctrl-btn trash-btn icon-only" type="button" aria-label="Drop slot here to clear" title="Clear Slot">
             <span id="iconTrash" class="tool-svg"></span>
           </button>
         </div>
@@ -190,7 +210,7 @@
         <div id="tabPaneMedals" class="tab-pane hidden">
           <div class="medals-top-bar">
             <div class="medals-summary">
-              <span id="medalsSummaryText" class="medals-summary-text">0 / 90 tiers claimed</span>
+              <span id="medalsSummaryText" class="medals-summary-text">0 / 100 tiers claimed</span>
             </div>
             <button id="btnClaimAll" class="claim-all-btn hidden" type="button">Claim All</button>
           </div>
@@ -210,7 +230,7 @@
   </div>
 
   <!-- =================================================================== -->
-  <!-- MODAL 2: COLLECTION ENCYCLOPEDIA (SEPARATE PANEL)                   -->
+  <!-- MODAL 2: COLLECTION ENCYCLOPEDIA + SECRET GRIMOIRE (6 SECRETS)      -->
   <!-- =================================================================== -->
   <div id="collectionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Collection Encyclopedia">
     <div class="modal-sheet modal-wide">
@@ -223,7 +243,7 @@
         <div id="collectionSummaryBar" class="collection-summary"></div>
 
         <div class="collection-toolbar">
-          <div class="search-wrap full-width">
+          <div id="collectionSearchWrap" class="search-wrap full-width">
             <input id="collectionSearch" class="search-input" type="search" placeholder="Search discovered elements..." autocomplete="off" spellcheck="false">
           </div>
           <div id="collectionFilters" class="pill-filter-row">
@@ -231,11 +251,13 @@
             <button class="filter-pill" type="button" data-col-filter="base">Classic</button>
             <button class="filter-pill" type="button" data-col-filter="ai">AI Forged</button>
             <button class="filter-pill" type="button" data-col-filter="first">First Discovery</button>
+            <button id="colFilterSecretsBtn" class="filter-pill secret-pill" type="button" data-col-filter="secrets">Secrets (0/6)</button>
           </div>
         </div>
 
         <div id="collectionDetailBox" class="collection-detail hidden"></div>
         <div id="collectionGrid" class="collection-grid"></div>
+        <div id="secretGrimoireGrid" class="secret-grid hidden"></div>
       </div>
     </div>
   </div>
@@ -257,7 +279,7 @@
           <div class="setting-row">
             <div class="setting-info">
               <div class="setting-label">Engine Mode</div>
-              <div class="setting-desc">Hybrid uses offline recipes first, then Gemini AI until server limits switch to Offline.</div>
+              <div class="setting-desc">Hybrid checks offline 2–6 recipes first, then Gemini AI. Auto-switches Offline on key/quota errors or 2 consecutive timeouts.</div>
             </div>
             <div class="segmented" id="segEngineMode">
               <button type="button" class="seg-btn" data-value="hybrid">Hybrid</button>
@@ -342,7 +364,7 @@
         <!-- BACKUP & DATA -->
         <div class="section-card">
           <h3 class="section-title">Backup &amp; Storage</h3>
-          <p class="section-note">Backups include discoveries, recipes, profile, medals, and workspace. Your API key is never exported.</p>
+          <p class="section-note">Backups include discoveries, recipes, profile, medals, and Hex Forge slots. Your API key is never exported.</p>
           <div class="btn-row">
             <button id="btnExportBackup" class="secondary-btn" type="button">Export JSON</button>
             <button id="btnImportBackup" class="secondary-btn" type="button">Import JSON</button>
@@ -412,7 +434,6 @@
     </div>
   </div>
 
-  <!-- Three.js & Scene3D are delivered in Phase 5; loaded gracefully if present -->
   <script src="js/vendor/three.min.js"></script>
   <script src="js/scene3d.js"></script>
   <script src="js/bridge.js"></script>

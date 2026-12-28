@@ -716,12 +716,45 @@
       wake(2200);
     },
 
-    burstCraft: function (midX, midY, category, isNewDiscovery) {
+    streamToCenter: function (slotNormCoords, centerNormCoord) {
+      if (state.mode === 'none' || !slotNormCoords || !slotNormCoords.length) return;
+      var c = centerNormCoord || { x: 0.5, y: 0.46 };
+      var target = normToWorld(c.x, c.y);
+      var cols = [0x38bdf8, 0xfbbf24, 0xc084fc];
+      for (var i = 0; i < slotNormCoords.length; i++) {
+        var s = slotNormCoords[i];
+        var src = normToWorld(s.x, s.y);
+        var perSlot = state.quality === 'high' ? 5 : 3;
+        for (var k = 0; k < perSlot; k++) {
+          var hex = cols[(i + k) % cols.length];
+          var rgb = hexToRgb(hex);
+          var life = 0.45 + k * 0.09;
+          spawnParticle({
+            orbit: false,
+            x: src.x,
+            y: src.y,
+            z: 0.6,
+            vx: (target.x - src.x) / life,
+            vy: (target.y - src.y) / life,
+            vz: 0,
+            drag: 1.0,
+            gravity: 0,
+            age: 0,
+            life: life,
+            size: 4.5,
+            hex: hex, r: rgb.r, g: rgb.g, b: rgb.b
+          });
+        }
+      }
+      wake(2200);
+    },
+
+    burstCraft: function (midX, midY, category, isNewDiscovery, isSecret) {
       if (state.mode === 'none') return;
       var origin = normToWorld(midX, midY);
-      var palette = CATEGORY_COLORS[category] || CATEGORY_COLORS.misc;
+      var palette = isSecret ? [0xa855f7, 0xfbbf24, 0x38bdf8] : (CATEGORY_COLORS[category] || CATEGORY_COLORS.misc);
       var baseCount = state.quality === 'high' ? 34 : 22;
-      var count = isNewDiscovery ? Math.round(baseCount * 1.45) : baseCount;
+      var count = isSecret ? Math.round(baseCount * 2.2) : (isNewDiscovery ? Math.round(baseCount * 1.45) : baseCount);
 
       for (var i = 0; i < count; i++) {
         var isGoldSpark = isNewDiscovery && i % 4 === 0;

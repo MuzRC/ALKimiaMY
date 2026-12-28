@@ -23,10 +23,6 @@ data class BackupSettingsSnapshot(
     val onboardingDone: Boolean
 )
 
-/**
- * Exports and restores complete local ALKimiaMY progress as JSON via Android SAF.
- * Intentionally excludes the user's BYOK Gemini API key for safety.
- */
 class BackupManager(
     private val database: CraftDatabase,
     private val achievementManager: AchievementManager
@@ -55,6 +51,7 @@ class BackupManager(
                 put("successfulCrafts", profile.successfulCrafts)
                 put("failedCrafts", profile.failedCrafts)
                 put("sameElementCrafts", profile.sameElementCrafts)
+                put("multiMixCrafts", profile.multiMixCrafts)
                 put("sweepCount", profile.sweepCount)
                 put("offlineDiscoveryStreak", profile.offlineDiscoveryStreak)
                 put("maxOfflineDiscoveryStreak", profile.maxOfflineDiscoveryStreak)
@@ -86,6 +83,7 @@ class BackupManager(
                         put("tier", el.tier)
                         put("discovered", el.discovered)
                         put("isFirstDiscovery", el.isFirstDiscovery)
+                        put("isSecret", el.isSecret)
                         put("discoveredAt", el.discoveredAt)
                         if (el.firstRecipePairKey != null) {
                             put("firstRecipePairKey", el.firstRecipePairKey)
@@ -97,12 +95,16 @@ class BackupManager(
 
             put("recipes", JSONArray().apply {
                 for (r in recipes) {
+                    val decoded = TextNormalizer.decodeIngredientIds(r.ingredientIds, r.elementAId, r.elementBId)
                     put(JSONObject().apply {
                         put("pairKey", r.pairKey)
                         put("elementAId", r.elementAId)
                         put("elementBId", r.elementBId)
+                        put("ingredientIds", JSONArray(decoded))
+                        put("ingredientCount", decoded.size)
                         put("resultElementId", r.resultElementId)
                         put("source", r.source)
+                        put("isSecret", r.isSecret)
                         put("discoveredByPlayer", r.discoveredByPlayer)
                         put("createdAt", r.createdAt)
                     })
@@ -155,7 +157,6 @@ class BackupManager(
             val restoredProfile = parseProfile(root.optJSONObject("profile"), now)
 
             val restoredCount = database.withTransaction {
-                // Reset dynamic user progress while keeping seeded base recipes/elements intact
                 dao.deleteAiRecipes()
                 dao.deleteAiElements()
                 dao.resetBaseRecipesDiscovery()
@@ -163,7 +164,6 @@ class BackupManager(
                 dao.clearAchievements()
                 dao.clearWorkspaceItems()
 
-                // Restore elements
                 val elementsArr = root.optJSONArray("elements") ?: JSONArray()
                 for (i in 0 until elementsArr.length()) {
                     val obj = elementsArr.optJSONObject(i) ?: continue
@@ -182,6 +182,7 @@ class BackupManager(
                     val useCount = obj.optInt("useCount", 0).coerceAtLeast(0)
                     val tier = obj.optInt("tier", 0).coerceAtLeast(0)
                     val isFirst = obj.optBoolean("isFirstDiscovery", false)
+                    val isSecret = obj.optBoolean("isSecret", false)
 
                     val existing = dao.getElementById(id) ?: dao.getElementByNormalizedKey(normKey)
                     if (existing != null) {
@@ -192,7 +193,8 @@ class BackupManager(
                             firstRecipePairKey = firstPair,
                             useCount = useCount,
                             tier = if (existing.source == "starter") 0 else maxOf(existing.tier, tier),
-                            isFirstDiscovery = isFirst
+                            isFirstDiscovery = isFirst,
+                            isSecret = existing.isSecret || isSecret
                         )
                     } else {
                         val source = obj.optString("source", "ai").let {
@@ -211,46 +213,62 @@ class BackupManager(
                                 isFirstDiscovery = isFirst,
                                 discoveredAt = discoveredAt,
                                 firstRecipePairKey = firstPair,
-                                useCount = useCount
+                                useCount = useCount,
+                                isSecret = isSecret
                             )
                         )
                     }
                 }
 
-                // Restore recipes
                 val recipesArr = root.optJSONArray("recipes") ?: JSONArray()
                 for (i in 0 until recipesArr.length()) {
                     val obj = recipesArr.optJSONObject(i) ?: continue
-                    val idA = obj.optString("elementAId", "").trim()
-                    val idB = obj.optString("elementBId", "").trim()
                     val resId = obj.optString("resultElementId", "").trim()
-                    if (idA.isEmpty() || idB.isEmpty() || resId.isEmpty()) continue
-                    if (dao.getElementById(resId) == null) continue
+                    if (resId.isEmpty() || dao.getElementById(resId) == null) continue
 
-                    val (sortedA, sortedB) = TextNormalizer.sortedPair(idA, idB)
-                    val pairKey = TextNormalizer.canonicalPairKey(sortedA, sortedB)
+                    val ids = ArrayList<String>()
+                    val ingArr = obj.optJSONArray("ingredientIds")
+                    if (ingArr != null && ingArr.length() >= 2) {
+                        for (j in 0 until ingArr.length()) {
+                            val token = ingArr.optString(j, "").trim()
+                            if (token.isNotEmpty()) ids.add(token)
+                        }
+                    } else {
+                        val idA = obj.optString("elementAId", "").trim()
+                        val idB = obj.optString("elementBId", "").trim()
+                        if (idA.isNotEmpty() && idB.isNotEmpty()) {
+                            ids.add(idA)
+                            ids.add(idB)
+                        }
+                    }
+                    val sorted = TextNormalizer.sortedIngredientIds(ids)
+                    if (sorted.size < 2 || sorted.size > 6) continue
+
+                    val comboKey = TextNormalizer.canonicalComboKey(sorted)
                     val discoveredByPlayer = obj.optBoolean("discoveredByPlayer", true)
-
-                    val existingRecipe = dao.getRecipeByPairKey(pairKey)
+                    val existingRecipe = dao.getRecipeByPairKey(comboKey)
                     if (existingRecipe != null) {
-                        if (discoveredByPlayer) dao.markRecipeDiscovered(pairKey)
+                        if (discoveredByPlayer) dao.markRecipeDiscovered(comboKey)
                     } else {
                         val source = if (obj.optString("source") == "base") "base" else "ai"
+                        val isSecret = obj.optBoolean("isSecret", false)
                         dao.insertRecipeIgnore(
                             RecipeEntity(
-                                pairKey = pairKey,
-                                elementAId = sortedA,
-                                elementBId = sortedB,
+                                pairKey = comboKey,
+                                elementAId = sorted[0],
+                                elementBId = sorted[1],
                                 resultElementId = resId,
                                 source = source,
                                 discoveredByPlayer = discoveredByPlayer,
-                                createdAt = obj.optLong("createdAt", now)
+                                createdAt = obj.optLong("createdAt", now),
+                                ingredientIds = TextNormalizer.encodeIngredientIds(sorted),
+                                ingredientCount = sorted.size,
+                                isSecret = isSecret
                             )
                         )
                     }
                 }
 
-                // Restore profile & achievements
                 dao.upsertProfile(restoredProfile)
 
                 val achArr = root.optJSONArray("achievements") ?: JSONArray()
@@ -273,7 +291,6 @@ class BackupManager(
                 }
                 if (achList.isNotEmpty()) dao.upsertAchievements(achList)
 
-                // Restore workspace
                 val wsArr = root.optJSONArray("workspace") ?: JSONArray()
                 val wsItems = ArrayList<WorkspaceItemEntity>(wsArr.length())
                 for (i in 0 until wsArr.length()) {
@@ -336,6 +353,7 @@ class BackupManager(
             successfulCrafts = obj.optInt("successfulCrafts", 0).coerceAtLeast(0),
             failedCrafts = obj.optInt("failedCrafts", 0).coerceAtLeast(0),
             sameElementCrafts = obj.optInt("sameElementCrafts", 0).coerceAtLeast(0),
+            multiMixCrafts = obj.optInt("multiMixCrafts", 0).coerceAtLeast(0),
             sweepCount = obj.optInt("sweepCount", 0).coerceAtLeast(0),
             offlineDiscoveryStreak = obj.optInt("offlineDiscoveryStreak", 0).coerceAtLeast(0),
             maxOfflineDiscoveryStreak = obj.optInt("maxOfflineDiscoveryStreak", 0).coerceAtLeast(0),
@@ -347,6 +365,6 @@ class BackupManager(
     }
 
     companion object {
-        const val SCHEMA_VERSION = 1
+        const val SCHEMA_VERSION = 2
     }
 }

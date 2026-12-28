@@ -2,9 +2,10 @@
   'use strict';
 
   var appState = {
-    elementsMap: new Map(), // Anti-duplicate UI guarantee keyed by canonical element id
+    elementsMap: new Map(),
     profile: null,
     medals: [],
+    secretsData: { discoveredCount: 0, totalCount: 6, secrets: [] },
     settings: {
       theme: 'light',
       textSize: 'normal',
@@ -24,9 +25,9 @@
       notificationsGranted: true,
       ignoringBatteryOptimizations: false
     },
-    appVersion: '1.0.0',
+    appVersion: '1.1.0',
     updateInfo: null,
-    sortMode: 'time', // time | name | category
+    sortMode: 'time',
     sortAsc: false,
     filterFirstOnly: false,
     searchQuery: '',
@@ -38,7 +39,7 @@
     confirmCallback: null
   };
 
-  var dragManager = null;
+  var forge = null;
 
   function $(id) {
     return document.getElementById(id);
@@ -57,14 +58,11 @@
     return num.toLocaleString('en-US');
   }
 
-  // ==================== TOASTS ====================
-
   function showToast(text, opts) {
     var o = opts || {};
     var stack = $('toastStack');
     if (!stack) return;
 
-    // Limit visible toasts to 3 for readability
     while (stack.children.length >= 3) {
       stack.removeChild(stack.firstChild);
     }
@@ -108,8 +106,6 @@
     setTimeout(dismiss, o.duration || 3200);
   }
 
-  // ==================== MODALS & CONFIRMATION ====================
-
   function openModal(modalId) {
     var el = $(modalId);
     if (el) el.classList.remove('hidden');
@@ -122,9 +118,7 @@
 
   function closeAllModals() {
     var ids = ['confirmModal', 'profileModal', 'collectionModal', 'settingsModal'];
-    for (var i = 0; i < ids.length; i++) {
-      closeModal(ids[i]);
-    }
+    for (var i = 0; i < ids.length; i++) closeModal(ids[i]);
   }
 
   function hasOpenModal() {
@@ -146,8 +140,6 @@
     openModal('confirmModal');
   }
 
-  // ==================== APPLY SETTINGS & TOP BAR ====================
-
   function applySettingsToUi() {
     var s = appState.settings;
     document.body.classList.toggle('theme-dark', s.theme === 'dark');
@@ -157,14 +149,12 @@
 
     if (global.SFX) global.SFX.setEnabled(Boolean(s.soundEnabled));
 
-    // Sound icon in floating bar
     var btnSound = $('btnSound');
     if (btnSound && global.Icons) {
       $('iconSound').innerHTML = s.soundEnabled ? global.Icons.ui.soundOn : global.Icons.ui.soundOff;
       btnSound.classList.toggle('muted', !s.soundEnabled);
     }
 
-    // Engine pill in top bar
     var pill = $('btnEnginePill');
     var pillText = $('enginePillText');
     pill.classList.remove('online', 'offline', 'standby');
@@ -182,7 +172,6 @@
       pillText.textContent = 'Offline';
     }
 
-    // Sync Settings modal segmented buttons & switches
     syncSegmented('segEngineMode', s.engineMode);
     syncSegmented('segTheme', s.theme);
     syncSegmented('segTextSize', s.textSize);
@@ -194,21 +183,15 @@
     $('inputModelName').value = s.modelName || 'gemini-2.5-flash';
     $('apiKeyStatusNote').textContent = s.hasApiKey
       ? ('Saved key: ' + (s.maskedApiKey || '••••••••') + ' (leave blank to keep current key)')
-      : 'No API key saved yet. Classic offline crafting still works anytime.';
+      : 'No API key saved yet. Classic & secret offline recipes work anytime.';
 
-    // Onboarding cue
     var ob = $('onboardingHint');
-    if (ob) {
-      ob.classList.toggle('hidden', Boolean(s.onboardingDone));
-    }
+    if (ob) ob.classList.toggle('hidden', Boolean(s.onboardingDone));
 
-    // Notify Phase 5 Scene3D if loaded
     if (global.Scene3D && typeof global.Scene3D.applyConfig === 'function') {
-      global.Scene3D.applyConfig({
-        theme: s.theme,
-        quality: s.graphicsQuality
-      });
+      global.Scene3D.applyConfig({ theme: s.theme, quality: s.graphicsQuality });
     }
+    if (forge) forge.layout();
   }
 
   function syncSegmented(containerId, activeValue) {
@@ -216,8 +199,7 @@
     if (!box) return;
     var buttons = box.querySelectorAll('.seg-btn');
     for (var i = 0; i < buttons.length; i++) {
-      var val = buttons[i].getAttribute('data-value');
-      buttons[i].classList.toggle('active', val === activeValue);
+      buttons[i].classList.toggle('active', buttons[i].getAttribute('data-value') === activeValue);
     }
   }
 
@@ -227,8 +209,7 @@
     if (!p) return;
 
     $('topAvatarEmoji').textContent = p.avatarEmoji || '⚗️';
-    var avatarBtn = $('btnProfile');
-    avatarBtn.className = 'avatar-btn frame-' + (p.frameId || 'clean');
+    $('btnProfile').className = 'avatar-btn frame-' + (p.frameId || 'clean');
 
     var rankTitle = (p.rank && p.rank.title) ? p.rank.title : 'Novice';
     $('topRankSubtitle').textContent = (p.nickname || 'Alchemist') + ' · ' + rankTitle;
@@ -242,9 +223,14 @@
     } else {
       tabBadge.classList.add('hidden');
     }
-  }
 
-  // ==================== ELEMENT DRAWER ====================
+    var secBtn = $('colFilterSecretsBtn');
+    if (secBtn) {
+      var sd = (p.stats && p.stats.discoveredSecrets) ? p.stats.discoveredSecrets : 0;
+      var st = (p.stats && p.stats.totalSecrets) ? p.stats.totalSecrets : 6;
+      secBtn.textContent = 'Secrets (' + sd + '/' + st + ')';
+    }
+  }
 
   function renderDrawer() {
     var listEl = $('drawerList');
@@ -253,7 +239,7 @@
     var query = (appState.searchQuery || '').trim().toLowerCase();
     var arr = [];
     appState.elementsMap.forEach(function (el) {
-      if (appState.filterFirstOnly && !el.isFirstDiscovery) return;
+      if (appState.filterFirstOnly && !el.isFirstDiscovery && !el.isSecret) return;
       if (query && el.name.toLowerCase().indexOf(query) === -1) return;
       arr.push(el);
     });
@@ -276,72 +262,99 @@
       empty.className = 'drawer-empty';
       empty.textContent = query || appState.filterFirstOnly
         ? 'No matching elements found.'
-        : 'Start combining elements on the workbench!';
+        : 'Start combining elements in the Hex Forge!';
       listEl.appendChild(empty);
       return;
     }
 
     var frag = document.createDocumentFragment();
     for (var i = 0; i < arr.length; i++) {
-      var chip = dragManager.buildChipElement(arr[i], '');
+      var chip = forge.buildChipElement(arr[i], '');
       chip.setAttribute('role', 'listitem');
-      dragManager.attachDrawerChipDrag(chip, arr[i]);
+      forge.attachDrawerChipDrag(chip, arr[i]);
       frag.appendChild(chip);
     }
     listEl.appendChild(frag);
   }
 
-  // ==================== HYBRID CRAFT FLOW ====================
+  // ==================== HEX FORGE MIX EXECUTION ====================
 
-  function handleAttemptCraft(cardA, cardB) {
-    if (!cardA || !cardB || cardA.busy || cardB.busy) return;
-    cardA.busy = true;
-    cardB.busy = true;
-    if (cardA.el) cardA.el.classList.add('crafting-pulse');
-    if (cardB.el) cardB.el.classList.add('crafting-pulse');
-
-    var midX = (cardA.x + cardB.x) / 2;
-    var midY = (cardA.y + cardB.y) / 2;
-
-    if (global.Scene3D && typeof global.Scene3D.pulseCrafting === 'function') {
-      global.Scene3D.pulseCrafting(midX, midY);
+  function handleTriggerMix() {
+    var ids = forge.getFilledIds();
+    if (ids.length < 2) {
+      showToast('Place at least 2 elements in the Hex Forge.');
+      return;
     }
 
-    global.NativeBridge.craft(cardA.elementId, cardB.elementId).then(function (resp) {
+    var slotCoords = forge.getFilledSlotNormCoords();
+    var centerCoord = forge.getCenterNormCoord();
+
+    forge.setMixing(true);
+    if (global.Scene3D && typeof global.Scene3D.streamToCenter === 'function') {
+      global.Scene3D.streamToCenter(slotCoords, centerCoord);
+    }
+    if (global.Scene3D && typeof global.Scene3D.pulseCrafting === 'function') {
+      global.Scene3D.pulseCrafting(centerCoord.x, centerCoord.y);
+    }
+
+    global.NativeBridge.craftMany(ids).then(function (resp) {
+      forge.setMixing(false);
+
       if (resp.settings) {
         appState.settings = resp.settings;
         applySettingsToUi();
       }
       if (resp.profile) appState.profile = resp.profile;
       if (resp.medals) appState.medals = resp.medals;
+      if (resp.secrets) appState.secretsData = resp.secrets;
 
       if (resp.status === 'success' && resp.element) {
         var elData = resp.element;
-        dragManager.removeCard(cardA.instanceId, true);
-        dragManager.removeCard(cardB.instanceId, true);
-
         appState.elementsMap.set(elData.id, elData);
-        dragManager.spawnCard(elData, midX, midY, { animate: true });
         renderDrawer();
         renderTopBarProfile();
 
-        // Hide first-time onboarding forever after first successful craft
+        forge.showResult(elData.id, {
+          source: resp.source,
+          isNew: Boolean(resp.isNewDiscovery),
+          isAiFirst: Boolean(resp.isAiFirstDiscovery),
+          isSecret: Boolean(resp.isSecretDiscovery)
+        });
+
         if (!appState.settings.onboardingDone) {
           appState.settings.onboardingDone = true;
           applySettingsToUi();
           global.NativeBridge.updateSetting('onboardingDone', 'true');
         }
 
-        if (resp.isNewDiscovery) {
+        if (resp.isSecretDiscovery) {
+          if (global.SFX && typeof global.SFX.secretDiscovery === 'function') {
+            global.SFX.secretDiscovery();
+          } else if (global.SFX) {
+            global.SFX.medalClaim(5);
+          }
+          showToast('🔮 SECRET UNLOCKED: ' + elData.emoji + ' ' + elData.name + '!', {
+            kind: 'secret',
+            duration: 5000,
+            actionLabel: 'Secrets',
+            onAction: function () { openCollectionModal('secrets'); }
+          });
+        } else if (resp.isNewDiscovery) {
           if (global.SFX) global.SFX.discovery(Boolean(resp.isAiFirstDiscovery));
-          var badgePrefix = resp.isAiFirstDiscovery ? '★ AI First Discovery: ' : '✨ New Discovery: ';
-          showToast(badgePrefix + elData.emoji + ' ' + elData.name, { kind: 'discovery', duration: 3400 });
+          var prefix = resp.isAiFirstDiscovery ? '★ AI First Discovery: ' : '✨ New Discovery: ';
+          showToast(prefix + elData.emoji + ' ' + elData.name, { kind: 'discovery', duration: 3400 });
         } else {
           if (global.SFX) global.SFX.merge(elData.category);
         }
 
         if (global.Scene3D && typeof global.Scene3D.burstCraft === 'function') {
-          global.Scene3D.burstCraft(midX, midY, elData.category, Boolean(resp.isNewDiscovery));
+          global.Scene3D.burstCraft(
+            centerCoord.x,
+            centerCoord.y,
+            elData.category,
+            Boolean(resp.isNewDiscovery),
+            Boolean(resp.isSecretDiscovery)
+          );
         }
 
         notifyReadyMedals(resp.newlyReadyMedals);
@@ -349,13 +362,28 @@
         return;
       }
 
-      // Failure / No Recipe / Switched to Offline -> release cards with soft shake
-      releaseFailedPair(cardA, cardB);
+      forge.shakeCenter();
       if (global.SFX) global.SFX.error();
       renderTopBarProfile();
       notifyReadyMedals(resp.newlyReadyMedals);
 
-      if (resp.status === 'switched_offline') {
+      if (resp.status === 'timeout') {
+        if (resp.autoSwitchedOffline) {
+          showToast(resp.reason || 'AI timed out twice. Switched to Offline mode.', {
+            kind: 'warn',
+            duration: 4600,
+            actionLabel: 'Settings',
+            onAction: function () { openModal('settingsModal'); }
+          });
+        } else {
+          showToast(resp.reason || 'AI request timed out. Try again.', {
+            kind: 'warn',
+            duration: 4200,
+            actionLabel: 'Retry',
+            onAction: function () { handleTriggerMix(); }
+          });
+        }
+      } else if (resp.status === 'switched_offline') {
         showToast(resp.reason || 'AI server rejected request. Switched to Offline mode.', {
           kind: 'warn',
           duration: 4600,
@@ -363,34 +391,20 @@
           onAction: function () { openModal('settingsModal'); }
         });
       } else if (resp.status === 'no_recipe') {
-        showToast(resp.reason || 'No recipe found for this pair.', { duration: 2800 });
+        showToast(resp.reason || 'No recipe found for this combination.', { duration: 3000 });
       } else {
         showToast(resp.message || 'Could not combine elements.', { kind: 'warn' });
       }
     }).catch(function (err) {
-      releaseFailedPair(cardA, cardB);
+      forge.setMixing(false);
+      forge.shakeCenter();
       if (global.SFX) global.SFX.error();
-      showToast((err && err.message) ? err.message : 'Crafting error.', { kind: 'warn' });
+      showToast((err && err.message) ? err.message : 'Crafting request failed.', {
+        kind: 'warn',
+        actionLabel: 'Retry',
+        onAction: function () { handleTriggerMix(); }
+      });
     });
-  }
-
-  function releaseFailedPair(cardA, cardB) {
-    cardA.busy = false;
-    cardB.busy = false;
-    if (cardA.el) {
-      cardA.el.classList.remove('crafting-pulse');
-      cardA.el.classList.add('shake-reject');
-      setTimeout(function () { if (cardA.el) cardA.el.classList.remove('shake-reject'); }, 360);
-    }
-    if (cardB.el) {
-      cardB.el.classList.remove('crafting-pulse');
-      cardB.el.classList.add('shake-reject');
-      setTimeout(function () { if (cardB.el) cardB.el.classList.remove('shake-reject'); }, 360);
-    }
-    // Slightly nudge cardA apart so they don't stay stuck overlapping
-    cardA.x = Math.min(0.9, cardA.x + 0.05);
-    if (cardA.el) cardA.el.style.left = (cardA.x * 100).toFixed(2) + '%';
-    dragManager.saveNow();
   }
 
   function notifyReadyMedals(readyList) {
@@ -408,7 +422,7 @@
     });
   }
 
-  // ==================== PROFILE & MEDALS PANEL (2 TABS) ====================
+  // ==================== PROFILE & MEDALS PANEL ====================
 
   function openProfilePanel(initialTab) {
     switchProfileTab(initialTab || 'profile');
@@ -456,7 +470,6 @@
       $('profileRankBar').style.width = '100%';
     }
 
-    // Showcase: top 5 claimed medals
     var showcase = $('profileShowcaseRack');
     showcase.innerHTML = '';
     var claimedList = appState.medals.filter(function (m) { return m.claimedTier > 0; });
@@ -479,15 +492,16 @@
       }
     }
 
-    // Statistics Grid
     var mostUsedText = stats.mostUsedElement
       ? (stats.mostUsedElement.emoji + ' ' + stats.mostUsedElement.name)
       : '—';
     var statItems = [
       { value: formatNumber(discovered), label: 'Total Found' },
-      { value: formatNumber(stats.discoveredBase || 0) + ' / ' + formatNumber(stats.totalBase || 0) + ' (' + (stats.basePercent || 0) + '%)', label: 'Classic Offline' },
+      { value: formatNumber(stats.discoveredBase || 0) + '/' + formatNumber(stats.totalBase || 0) + ' (' + (stats.basePercent || 0) + '%)', label: 'Classic Offline' },
+      { value: (stats.discoveredSecrets || 0) + ' / ' + (stats.totalSecrets || 6), label: 'Secret Recipes' },
+      { value: formatNumber(stats.multiMixCrafts || 0), label: 'Hex Combos (3–6)' },
       { value: formatNumber(stats.discoveredAi || 0), label: 'AI Forged' },
-      { value: formatNumber(stats.totalClaimedTiers || 0) + ' / ' + formatNumber(stats.maxPossibleTiers || 90), label: 'Medal Tiers' },
+      { value: formatNumber(stats.totalClaimedTiers || 0) + ' / ' + formatNumber(stats.maxPossibleTiers || 100), label: 'Medal Tiers' },
       { value: formatNumber(stats.totalCrafts || 0) + ' (' + (stats.successRate || 0) + '%)', label: 'Crafts & Rate' },
       { value: 'Tier ' + (stats.maxTier || 0) + ' · ' + (stats.dailyStreak || 0) + 'd', label: 'Max Tier & Streak' },
       { value: mostUsedText, label: 'Most Used' }
@@ -503,7 +517,6 @@
       statsGrid.appendChild(tile);
     }
 
-    // Avatar Picker
     var avGrid = $('avatarPickerGrid');
     avGrid.innerHTML = '';
     var avatars = p.avatars || [];
@@ -526,7 +539,6 @@
       })(avatars[a]);
     }
 
-    // Frame Picker
     var frGrid = $('framePickerGrid');
     frGrid.innerHTML = '';
     var frames = p.frames || [];
@@ -561,7 +573,7 @@
     var stats = (p && p.stats) ? p.stats : {};
     var pending = stats.pendingClaims || 0;
     var totalClaimed = stats.totalClaimedTiers || 0;
-    var maxTiers = stats.maxPossibleTiers || 90;
+    var maxTiers = stats.maxPossibleTiers || 100;
 
     $('medalsSummaryText').textContent = totalClaimed + ' / ' + maxTiers + ' tiers claimed';
     var claimAllBtn = $('btnClaimAll');
@@ -580,9 +592,10 @@
       return m.group === appState.medalFilter;
     });
 
-    // Sort ready-to-claim medals to the top for instant satisfaction
     list.sort(function (a, b) {
       if (a.canClaim !== b.canClaim) return a.canClaim ? -1 : 1;
+      if (a.id === 'secret_grimoire') return -1;
+      if (b.id === 'secret_grimoire') return 1;
       return b.claimedTier - a.claimedTier;
     });
 
@@ -657,20 +670,46 @@
     }
   }
 
-  // ==================== COLLECTION ENCYCLOPEDIA ====================
+  // ==================== COLLECTION & SECRET GRIMOIRE ====================
 
-  function openCollectionModal() {
+  function openCollectionModal(initialFilter) {
+    if (initialFilter) {
+      appState.collectionFilter = initialFilter;
+      var cPills = $('collectionFilters').querySelectorAll('.filter-pill');
+      for (var i = 0; i < cPills.length; i++) {
+        cPills[i].classList.toggle('active', cPills[i].getAttribute('data-col-filter') === initialFilter);
+      }
+    }
     $('collectionDetailBox').classList.add('hidden');
-    renderCollectionModal();
+    if (appState.collectionFilter === 'secrets') {
+      global.NativeBridge.getSecretGrimoire().then(function (sec) {
+        appState.secretsData = sec;
+        renderCollectionModal();
+      }).catch(function () { renderCollectionModal(); });
+    } else {
+      renderCollectionModal();
+    }
     openModal('collectionModal');
   }
 
   function renderCollectionModal() {
     var stats = (appState.profile && appState.profile.stats) ? appState.profile.stats : {};
     $('collectionSummaryBar').textContent =
-      formatNumber(appState.elementsMap.size) + ' Discovered · Classic ' +
+      formatNumber(appState.elementsMap.size) + ' Found · Classic ' +
       formatNumber(stats.discoveredBase || 0) + '/' + formatNumber(stats.totalBase || 0) +
-      ' · AI Forged ' + formatNumber(stats.discoveredAi || 0);
+      ' · Secrets ' + (stats.discoveredSecrets || 0) + '/' + (stats.totalSecrets || 6) +
+      ' · AI ' + formatNumber(stats.discoveredAi || 0);
+
+    var isSecrets = appState.collectionFilter === 'secrets';
+    $('collectionSearchWrap').classList.toggle('hidden', isSecrets);
+    $('collectionGrid').classList.toggle('hidden', isSecrets);
+    $('secretGrimoireGrid').classList.toggle('hidden', !isSecrets);
+
+    if (isSecrets) {
+      $('collectionDetailBox').classList.add('hidden');
+      renderSecretGrimoire();
+      return;
+    }
 
     var q = (appState.collectionSearch || '').trim().toLowerCase();
     var arr = [];
@@ -693,7 +732,7 @@
     var frag = document.createDocumentFragment();
     for (var i = 0; i < arr.length; i++) {
       (function (elData) {
-        var chip = dragManager.buildChipElement(elData, '');
+        var chip = forge.buildChipElement(elData, '');
         chip.addEventListener('click', function () {
           if (global.SFX) global.SFX.tap();
           showCollectionDetail(elData.id);
@@ -702,6 +741,55 @@
       })(arr[i]);
     }
     grid.appendChild(frag);
+  }
+
+  function renderSecretGrimoire() {
+    var box = $('secretGrimoireGrid');
+    box.innerHTML = '';
+    var list = (appState.secretsData && appState.secretsData.secrets) ? appState.secretsData.secrets : [];
+    if (!list.length) {
+      box.innerHTML = '<div class="drawer-empty">Secret Grimoire is still loading...</div>';
+      return;
+    }
+    for (var i = 0; i < list.length; i++) {
+      (function (sec) {
+        var card = document.createElement('div');
+        card.className = 'secret-card' + (sec.discovered ? ' unlocked' : '');
+
+        var formulaHtml = '';
+        if (sec.discovered && sec.ingredients && sec.ingredients.length) {
+          var parts = [];
+          for (var j = 0; j < sec.ingredients.length; j++) {
+            parts.push(sec.ingredients[j].emoji + ' ' + sec.ingredients[j].name);
+          }
+          formulaHtml = '<div class="secret-formula">' + escapeHtml(parts.join(' + ')) + ' = ' +
+            escapeHtml(sec.emoji + ' ' + sec.name) + '</div>' +
+            '<button class="primary-btn compact-btn" type="button">Place in Slot</button>';
+        }
+
+        card.innerHTML =
+          '<div class="secret-card-head">' +
+          '<div class="secret-card-title">' + escapeHtml((sec.emoji || '❓') + ' ' + (sec.name || '???')) + '</div>' +
+          '<span class="secret-count-badge">' + sec.ingredientCount + ' Elements</span>' +
+          '</div>' +
+          '<p class="secret-clue">' + escapeHtml(sec.clue || '') + '</p>' +
+          formulaHtml;
+
+        var placeBtn = card.querySelector('button');
+        if (placeBtn && sec.discovered) {
+          placeBtn.addEventListener('click', function () {
+            var idx = forge.addToFirstEmptySlot(sec.id);
+            if (idx >= 0) {
+              if (global.SFX) global.SFX.pickup();
+              closeModal('collectionModal');
+            } else {
+              showToast('All 6 slots filled — drag onto a slot to replace it.');
+            }
+          });
+        }
+        box.appendChild(card);
+      })(list[i]);
+    }
   }
 
   function showCollectionDetail(elementId) {
@@ -724,9 +812,19 @@
       } else {
         for (var i = 0; i < recipes.length; i++) {
           var r = recipes[i];
+          var lhs = '';
+          if (r.ingredients && r.ingredients.length >= 2) {
+            var parts = [];
+            for (var j = 0; j < r.ingredients.length; j++) {
+              parts.push(r.ingredients[j].emoji + ' ' + r.ingredients[j].name);
+            }
+            lhs = parts.join(' + ');
+          } else {
+            lhs = r.aEmoji + ' ' + r.aName + ' + ' + r.bEmoji + ' ' + r.bName;
+          }
           recipesHtml += '<div class="recipe-line">' +
-            escapeHtml(r.aEmoji + ' ' + r.aName) + ' + ' +
-            escapeHtml(r.bEmoji + ' ' + r.bName) + ' = ' +
+            (r.isSecret ? '🔮 ' : '') +
+            escapeHtml(lhs) + ' = ' +
             escapeHtml(el.emoji + ' ' + el.name) + '</div>';
         }
       }
@@ -734,23 +832,25 @@
       box.innerHTML =
         '<div class="detail-header">' +
         '<div class="detail-title">' + escapeHtml(el.emoji + ' ' + el.name) + '</div>' +
-        '<button id="btnSpawnFromCollection" class="primary-btn compact-btn" type="button">Place on Table</button>' +
+        '<button id="btnSpawnFromCollection" class="primary-btn compact-btn" type="button">Place in Slot</button>' +
         '</div>' +
-        '<div class="detail-meta">Category: ' + escapeHtml(el.category) + ' · Tier ' + (el.tier || 0) + ' · Source: ' + escapeHtml(el.source) + '</div>' +
+        '<div class="detail-meta">Category: ' + escapeHtml(el.category) + ' · Tier ' + (el.tier || 0) + ' · Source: ' + escapeHtml(el.isSecret ? 'secret' : el.source) + '</div>' +
         recipesHtml;
 
       var spawnBtn = $('btnSpawnFromCollection');
       if (spawnBtn) {
         spawnBtn.addEventListener('click', function () {
-          dragManager.spawnCard(el, 0.35 + Math.random() * 0.3, 0.3 + Math.random() * 0.3, { animate: true });
-          if (global.SFX) global.SFX.pickup();
-          closeModal('collectionModal');
+          var idx = forge.addToFirstEmptySlot(el.id);
+          if (idx >= 0) {
+            if (global.SFX) global.SFX.pickup();
+            closeModal('collectionModal');
+          } else {
+            showToast('All 6 slots filled — drag onto a slot to replace it.');
+          }
         });
       }
     });
   }
-
-  // ==================== UPDATES & PERMISSIONS ====================
 
   function renderPermissions() {
     var perms = appState.permissions || {};
@@ -818,10 +918,7 @@
     }
   }
 
-  // ==================== WIRE EVENTS & CONTROLS ====================
-
   function bindUiEvents() {
-    // Inject crisp SVG icons
     if (global.Icons) {
       $('iconMenu').innerHTML = global.Icons.ui.menu;
       $('iconCollection').innerHTML = global.Icons.ui.collection;
@@ -832,7 +929,6 @@
       $('iconTrash').innerHTML = global.Icons.ui.trash;
     }
 
-    // Top bar
     $('btnProfile').addEventListener('click', function () {
       if (global.SFX) global.SFX.tap();
       openProfilePanel('profile');
@@ -854,7 +950,6 @@
       });
     });
 
-    // Floating toolbars
     $('btnMenu').addEventListener('click', function () {
       if (global.SFX) global.SFX.tap();
       global.NativeBridge.getPermissionStatus().then(function (p) {
@@ -872,7 +967,7 @@
     $('btnHint').addEventListener('click', function () {
       if (global.SFX) global.SFX.tap();
       global.NativeBridge.getHint().then(function (res) {
-        $('hintBannerText').textContent = res.message || 'Mix two elements to discover something new!';
+        $('hintBannerText').textContent = res.message || 'Fill 2 to 6 slots and tap MIX!';
         $('hintBanner').classList.remove('hidden');
       });
     });
@@ -884,15 +979,15 @@
     $('btnAutoTidy').addEventListener('click', function () {
       if (global.SFX) global.SFX.tap();
       if (global.NativeBridge) global.NativeBridge.triggerHaptic('tap');
-      dragManager.autoTidy();
+      forge.autoTidy();
     });
 
     $('btnSweep').addEventListener('click', function () {
-      if (dragManager.getCardCount() === 0) {
-        showToast('Workbench is already clean.');
+      if (forge.getCardCount() === 0) {
+        showToast('Hex Forge is already empty.');
         return;
       }
-      var snap = dragManager.clearAll(false);
+      var snap = forge.clearAll(false);
       appState.undoSnapshot = snap;
       if (global.SFX) global.SFX.sweep();
       global.NativeBridge.recordSweep().then(function (res) {
@@ -902,13 +997,13 @@
         notifyReadyMedals(res.newlyReadyMedals);
       }).catch(function () {});
 
-      showToast('Workbench cleared.', {
+      showToast('Hex Forge cleared.', {
         duration: 3400,
         actionLabel: 'Undo',
         onAction: function () {
           if (appState.undoSnapshot) {
-            dragManager.restoreWorkspace(appState.undoSnapshot);
-            dragManager.saveNow();
+            forge.restoreWorkspace(appState.undoSnapshot);
+            forge.saveNow();
             appState.undoSnapshot = null;
             if (global.SFX) global.SFX.pickup();
           }
@@ -924,7 +1019,6 @@
       global.NativeBridge.updateSetting('soundEnabled', String(nextVal));
     });
 
-    // Drawer controls
     $('btnFilterFirst').addEventListener('click', function () {
       appState.filterFirstOnly = !appState.filterFirstOnly;
       $('btnFilterFirst').classList.toggle('active', appState.filterFirstOnly);
@@ -962,10 +1056,8 @@
       renderDrawer();
     });
 
-    // Drawer resize handle (portrait mode)
     bindDrawerResize();
 
-    // Modal closers
     var closers = document.querySelectorAll('[data-close-modal]');
     for (var i = 0; i < closers.length; i++) {
       closers[i].addEventListener('click', function (ev) {
@@ -977,13 +1069,10 @@
     var backdrops = document.querySelectorAll('.modal-backdrop');
     for (var b = 0; b < backdrops.length; b++) {
       backdrops[b].addEventListener('click', function (ev) {
-        if (ev.target === ev.currentTarget) {
-          closeModal(ev.currentTarget.id);
-        }
+        if (ev.target === ev.currentTarget) closeModal(ev.currentTarget.id);
       });
     }
 
-    // Confirm modal actions
     $('btnConfirmCancel').addEventListener('click', function () {
       appState.confirmCallback = null;
       closeModal('confirmModal');
@@ -995,7 +1084,6 @@
       if (typeof cb === 'function') cb();
     });
 
-    // Profile | Medals tabs
     $('tabBtnProfile').addEventListener('click', function () {
       if (global.SFX) global.SFX.tap();
       switchProfileTab('profile');
@@ -1007,7 +1095,6 @@
       renderMedalsTab();
     });
 
-    // One-time nickname lock
     $('btnSaveNickname').addEventListener('click', function () {
       var candidate = ($('inputNickname').value || '').trim();
       if (candidate.length < 3 || candidate.length > 18) {
@@ -1035,7 +1122,6 @@
       );
     });
 
-    // Share Lab Card
     $('btnShareLabCard').addEventListener('click', function () {
       var p = appState.profile || {};
       var stats = p.stats || {};
@@ -1043,13 +1129,12 @@
       var text =
         '⚗️ ALKimiaMY Lab Card\n' +
         (p.avatarEmoji || '⚗️') + ' ' + (p.nickname || 'Alchemist') + ' — ' + (rank.title || 'Novice') + '\n' +
-        '✨ Discovered: ' + (stats.discoveredTotal || 0) + ' (Classic ' + (stats.basePercent || 0) + '% · AI ' + (stats.discoveredAi || 0) + ')\n' +
-        '🏅 Medals Claimed: ' + (stats.totalClaimedTiers || 0) + '/' + (stats.maxPossibleTiers || 90) + '\n' +
+        '✨ Discovered: ' + (stats.discoveredTotal || 0) + ' (Classic ' + (stats.basePercent || 0) + '% · Secrets ' + (stats.discoveredSecrets || 0) + '/' + (stats.totalSecrets || 6) + ' · AI ' + (stats.discoveredAi || 0) + ')\n' +
+        '🏅 Medals Claimed: ' + (stats.totalClaimedTiers || 0) + '/' + (stats.maxPossibleTiers || 100) + '\n' +
         '🔥 Max Tier: ' + (stats.maxTier || 0) + ' · Daily Streak: ' + (stats.dailyStreak || 0) + 'd';
       global.NativeBridge.shareLabCard(text);
     });
 
-    // Medals filter pills & Claim All
     var mPills = $('medalFilters').querySelectorAll('.filter-pill');
     for (var m = 0; m < mPills.length; m++) {
       mPills[m].addEventListener('click', function (ev) {
@@ -1077,7 +1162,6 @@
       });
     });
 
-    // Collection filters & search
     $('collectionSearch').addEventListener('input', function (ev) {
       appState.collectionSearch = ev.target.value || '';
       renderCollectionModal();
@@ -1089,11 +1173,17 @@
         for (var j = 0; j < cPills.length; j++) {
           cPills[j].classList.toggle('active', cPills[j] === ev.currentTarget);
         }
-        renderCollectionModal();
+        if (appState.collectionFilter === 'secrets') {
+          global.NativeBridge.getSecretGrimoire().then(function (sec) {
+            appState.secretsData = sec;
+            renderCollectionModal();
+          }).catch(function () { renderCollectionModal(); });
+        } else {
+          renderCollectionModal();
+        }
       });
     }
 
-    // Settings segmented controls
     bindSegmentedControl('segEngineMode', 'engineMode');
     bindSegmentedControl('segTheme', 'theme');
     bindSegmentedControl('segTextSize', 'textSize');
@@ -1117,7 +1207,6 @@
       });
     });
 
-    // BYOK API actions
     $('btnSaveApi').addEventListener('click', function () {
       var rawKey = ($('inputApiKey').value || '').trim();
       var modelName = ($('inputModelName').value || '').trim();
@@ -1150,17 +1239,13 @@
       });
     });
 
-    // Backup & Storage
-    $('btnExportBackup').addEventListener('click', function () {
-      global.NativeBridge.exportBackup();
-    });
-    $('btnImportBackup').addEventListener('click', function () {
-      global.NativeBridge.importBackup();
-    });
+    $('btnExportBackup').addEventListener('click', function () { global.NativeBridge.exportBackup(); });
+    $('btnImportBackup').addEventListener('click', function () { global.NativeBridge.importBackup(); });
+
     $('btnClearAiCache').addEventListener('click', function () {
       askConfirm(
         'Clear AI Cache?',
-        'This deletes AI-forged elements and cached AI recipes. Your classic offline discoveries, profile, and claimed medals remain intact.',
+        'This deletes AI-forged elements and cached AI recipes. Your classic discoveries, secrets, profile, and claimed medals remain intact.',
         'Clear AI Cache',
         true,
         function () {
@@ -1171,10 +1256,11 @@
         }
       );
     });
+
     $('btnResetProgress').addEventListener('click', function () {
       askConfirm(
         'Reset All Progress?',
-        'This erases all discoveries, recipes, medals, workspace cards, and unlocks your nickname. Your encrypted API key is kept.',
+        'This erases all discoveries, recipes, secrets, medals, Hex Forge slots, and unlocks your nickname. Your encrypted API key is kept.',
         'Reset Everything',
         true,
         function () {
@@ -1187,7 +1273,6 @@
       );
     });
 
-    // In-App Updater & Permissions
     $('btnCheckUpdate').addEventListener('click', function () {
       $('updateStatusText').textContent = 'Checking GitHub Releases...';
       global.NativeBridge.checkForUpdates().then(function (res) {
@@ -1197,8 +1282,7 @@
         }
         if (res.hasUpdate) {
           appState.updateInfo = res;
-          $('updateStatusText').textContent =
-            'New version v' + res.latestVersion + ' available! ' + (res.releaseNotes || '');
+          $('updateStatusText').textContent = 'New version v' + res.latestVersion + ' available! ' + (res.releaseNotes || '');
           $('btnDownloadUpdate').classList.remove('hidden');
           $('btnOpenUpdateBrowser').classList.remove('hidden');
         } else {
@@ -1236,13 +1320,17 @@
     $('btnOpenUpdateBrowser').addEventListener('click', function () {
       var url = (appState.updateInfo && appState.updateInfo.downloadUrl)
         ? appState.updateInfo.downloadUrl
-        : 'https://github.com/MuzRC/ALKimiaMY/releases';
+        : 'https://github.com/MuzRC/ALKImiaMY/releases';
       global.NativeBridge.openUrlInBrowser(url);
     });
 
     $('btnPermInstall').addEventListener('click', function () { global.NativeBridge.requestInstallPermission(); });
     $('btnPermNotif').addEventListener('click', function () { global.NativeBridge.requestNotificationPermission(); });
     $('btnPermBattery').addEventListener('click', function () { global.NativeBridge.requestIgnoreBatteryOptimization(); });
+
+    global.addEventListener('resize', function () {
+      if (forge) forge.layout();
+    }, { passive: true });
   }
 
   function bindSegmentedControl(containerId, settingKey) {
@@ -1281,14 +1369,16 @@
 
       function onMove(moveEv) {
         var delta = startY - moveEv.clientY;
-        var nextH = Math.max(190, Math.min(totalH * 0.66, startH + delta));
+        var nextH = Math.max(190, Math.min(totalH * 0.62, startH + delta));
         drawer.style.flex = '0 0 ' + Math.round(nextH) + 'px';
+        if (forge) forge.layout();
       }
 
       function onUp() {
         global.removeEventListener('pointermove', onMove);
         global.removeEventListener('pointerup', onUp);
         global.removeEventListener('pointercancel', onUp);
+        if (forge) forge.layout();
         if (global.Scene3D && typeof global.Scene3D.resize === 'function') {
           global.Scene3D.resize();
         }
@@ -1300,8 +1390,6 @@
     });
   }
 
-  // ==================== BOOTSTRAP & NATIVE EVENTS ====================
-
   function hydrateBootstrap(data) {
     appState.elementsMap.clear();
     var elements = data.elements || [];
@@ -1310,6 +1398,7 @@
     }
     if (data.profile) appState.profile = data.profile;
     if (data.medals) appState.medals = data.medals;
+    if (data.secrets) appState.secretsData = data.secrets;
     if (data.settings) appState.settings = data.settings;
     if (data.permissions) appState.permissions = data.permissions;
     if (data.appVersion) {
@@ -1321,7 +1410,8 @@
     renderTopBarProfile();
     renderDrawer();
     renderPermissions();
-    dragManager.restoreWorkspace(data.workspace || []);
+    forge.restoreWorkspace(data.workspace || []);
+    forge.layout();
     if (data.updateStatus) applyUpdateProgress(data.updateStatus);
   }
 
@@ -1359,7 +1449,6 @@
     });
   }
 
-  // Android lifecycle & hardware Back button hooks
   global.__handleBackPress = function () {
     var openId = hasOpenModal();
     if (openId) {
@@ -1374,7 +1463,7 @@
   };
 
   global.__onAppPause = function () {
-    if (dragManager) dragManager.saveNow();
+    if (forge) forge.saveNow();
     if (global.Scene3D && typeof global.Scene3D.setPaused === 'function') {
       global.Scene3D.setPaused(true);
     }
@@ -1384,17 +1473,26 @@
     if (global.Scene3D && typeof global.Scene3D.setPaused === 'function') {
       global.Scene3D.setPaused(false);
     }
+    if (forge) forge.layout();
   };
 
   function boot() {
-    dragManager = global.createDragManager({
+    forge = global.createHexForgeManager({
       workbenchEl: $('workbenchSection'),
-      cardsLayerEl: $('workbenchCards'),
+      stageEl: $('hexForgeStage'),
+      outerLayerEl: $('hexOuterSlots'),
+      linksSvgEl: $('hexLinksSvg'),
+      centerSlotEl: $('hexCenterSlot'),
+      centerContentEl: $('hexCenterContent'),
+      statusTextEl: $('hexStatusText'),
+      mixStripBtnEl: $('btnMixAction'),
       dragLayerEl: $('dragLayer'),
-      drawerEl: $('drawerSection'),
       trashEl: $('btnTrash'),
       getElementById: function (id) { return appState.elementsMap.get(id); },
-      onAttemptCraft: handleAttemptCraft,
+      onTriggerMix: handleTriggerMix,
+      onSlotsFull: function () {
+        showToast('All 6 slots full — drag a chip onto any slot to replace it.');
+      },
       onWorkspaceChanged: function (items) {
         global.NativeBridge.saveWorkspace(items);
       }
@@ -1414,21 +1512,7 @@
       global.NativeBridge.getBootstrapState().then(function (data) {
         hydrateBootstrap(data);
       }).catch(function (err) {
-        showToast((err && err.message) ? err.message : 'Failed to initialize lab.', { kind: 'warn' });
-      });
-    } else {
-      // Minimal standalone preview if opened directly in a desktop browser
-      hydrateBootstrap({
-        elements: [
-          { id: 'water', name: 'Water', emoji: '💧', category: 'water', source: 'starter', tier: 0, discoveredAt: 1 },
-          { id: 'fire', name: 'Fire', emoji: '🔥', category: 'fire', source: 'starter', tier: 0, discoveredAt: 2 },
-          { id: 'wind', name: 'Wind', emoji: '💨', category: 'wind', source: 'starter', tier: 0, discoveredAt: 3 },
-          { id: 'earth', name: 'Earth', emoji: '🌍', category: 'earth', source: 'starter', tier: 0, discoveredAt: 4 }
-        ],
-        workspace: [],
-        profile: { nickname: 'Alchemist', isNameLocked: false, avatarId: 'flask', avatarEmoji: '⚗️', frameId: 'clean', rank: { title: 'Novice', currentThreshold: 0, nextThreshold: 50 }, stats: { discoveredTotal: 4, discoveredBase: 4, totalBase: 300, basePercent: 1, discoveredAi: 0, pendingClaims: 0, totalClaimedTiers: 0, maxPossibleTiers: 90 }, avatars: [], frames: [] },
-        medals: [],
-        settings: appState.settings
+        showToast((err && err.message) ? err.message : 'Failed to initialize Hex Forge.', { kind: 'warn' });
       });
     }
   }

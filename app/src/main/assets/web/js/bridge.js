@@ -14,19 +14,20 @@
     return typeof global.AndroidBridge !== 'undefined' && global.AndroidBridge !== null;
   }
 
-  function invokeAsync(methodName, args) {
+  function invokeAsync(methodName, args, timeoutMs) {
     return new Promise(function (resolve, reject) {
       if (!hasNative() || typeof global.AndroidBridge[methodName] !== 'function') {
         reject(new Error('Native bridge method unavailable: ' + methodName));
         return;
       }
       var id = nextReqId();
+      var limit = timeoutMs || 28000;
       var timer = setTimeout(function () {
         if (pending[id]) {
           delete pending[id];
           reject(new Error('Request timed out: ' + methodName));
         }
-      }, 28000);
+      }, limit);
 
       pending[id] = {
         resolve: resolve,
@@ -56,7 +57,6 @@
     }
   }
 
-  // Global callbacks invoked by MainActivity / GameJsBridge
   global.__onNativeResponse = function (requestId, payload) {
     var entry = pending[requestId];
     if (!entry) return;
@@ -89,7 +89,10 @@
 
     getBootstrapState: function () { return invokeAsync('getBootstrapState', []); },
     getProfileAndMedals: function () { return invokeAsync('getProfileAndMedals', []); },
-    craft: function (idA, idB) { return invokeAsync('craft', [String(idA), String(idB)]); },
+    getSecretGrimoire: function () { return invokeAsync('getSecretGrimoire', []); },
+    // 48s timeout for craft calls so Kotlin's retry + 25s read timeout completes cleanly
+    craft: function (idA, idB) { return invokeAsync('craft', [String(idA), String(idB)], 48000); },
+    craftMany: function (idsArray) { return invokeAsync('craftMany', [JSON.stringify(idsArray || [])], 48000); },
     getHint: function () { return invokeAsync('getHint', []); },
     getElementRecipes: function (elementId) { return invokeAsync('getElementRecipes', [String(elementId)]); },
     saveWorkspace: function (itemsArray) { invokeFireAndForget('saveWorkspace', [JSON.stringify(itemsArray || [])]); },
@@ -105,7 +108,7 @@
     },
     clearApiKey: function () { return invokeAsync('clearApiKey', []); },
     testApiKey: function (candidateKey, candidateModel) {
-      return invokeAsync('testApiKey', [String(candidateKey || ''), String(candidateModel || '')]);
+      return invokeAsync('testApiKey', [String(candidateKey || ''), String(candidateModel || '')], 30000);
     },
     clearAiCache: function () { return invokeAsync('clearAiCache', []); },
     resetProgress: function () { return invokeAsync('resetProgress', []); },

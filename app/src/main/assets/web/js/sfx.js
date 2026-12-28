@@ -189,6 +189,22 @@
       }
     },
 
+    // Grand mystical chord on unlocking one of the 6 Secret Recipes
+    secretDiscovery: function () {
+      var notes = [392, 493.88, 587.33, 783.99, 987.77, 1174.66];
+      for (var i = 0; i < notes.length; i++) {
+        playTone({
+          type: i % 2 === 0 ? 'triangle' : 'sine',
+          freq: jitter(notes[i], 0.012),
+          dur: 0.45 + i * 0.07,
+          delay: i * 0.075,
+          gain: 0.16 - i * 0.01,
+          cutoff: 4200
+        });
+      }
+      playNoiseBurst({ freq: 2200, endFreq: 4800, dur: 0.3, delay: 0.1, gain: 0.08, q: 3.5 });
+    },
+
     // Warm harmonic chord on new element discovery
     discovery: function (isAiFirst) {
       var notes = isAiFirst ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25, 880];

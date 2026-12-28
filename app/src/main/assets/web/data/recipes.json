@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "elements": [
     {
       "id": "water",
@@ -1196,7 +1196,7 @@
       "name": "Bread",
       "emoji": "🍞",
       "category": "human",
-      "tier": 10
+      "tier": 9
     },
     {
       "id": "sugar",
@@ -2100,6 +2100,54 @@
       "emoji": "⛏️",
       "category": "earth",
       "tier": 5
+    },
+    {
+      "id": "philosophers_stone",
+      "name": "Philosopher's Stone",
+      "emoji": "🔮",
+      "category": "cosmic",
+      "tier": 9,
+      "secret": true
+    },
+    {
+      "id": "elixir_of_life",
+      "name": "Elixir of Life",
+      "emoji": "⚗️",
+      "category": "cosmic",
+      "tier": 8,
+      "secret": true
+    },
+    {
+      "id": "excalibur",
+      "name": "Excalibur",
+      "emoji": "⚔️",
+      "category": "human",
+      "tier": 8,
+      "secret": true
+    },
+    {
+      "id": "atlantis",
+      "name": "Atlantis",
+      "emoji": "🏛️",
+      "category": "water",
+      "tier": 9,
+      "secret": true
+    },
+    {
+      "id": "big_bang",
+      "name": "Big Bang",
+      "emoji": "💥",
+      "category": "cosmic",
+      "tier": 10,
+      "secret": true
+    },
+    {
+      "id": "world_tree",
+      "name": "World Tree",
+      "emoji": "🌳",
+      "category": "life",
+      "tier": 7,
+      "secret": true
     }
   ],
   "recipes": [
@@ -4392,6 +4440,319 @@
       "a": "wind",
       "b": "wind",
       "result": "pressure"
+    },
+    {
+      "ingredients": [
+        "egg",
+        "flour",
+        "milk",
+        "sugar"
+      ],
+      "result": "cake"
+    },
+    {
+      "ingredients": [
+        "cheese",
+        "dough",
+        "fire",
+        "salt"
+      ],
+      "result": "pizza"
+    },
+    {
+      "ingredients": [
+        "fire",
+        "flour",
+        "water"
+      ],
+      "result": "bread"
+    },
+    {
+      "ingredients": [
+        "ice",
+        "milk",
+        "sugar"
+      ],
+      "result": "ice_cream"
+    },
+    {
+      "ingredients": [
+        "earth",
+        "sun",
+        "tree",
+        "water"
+      ],
+      "result": "forest"
+    },
+    {
+      "ingredients": [
+        "forest",
+        "life",
+        "rain",
+        "sun"
+      ],
+      "result": "jungle"
+    },
+    {
+      "ingredients": [
+        "cloud",
+        "energy",
+        "wind"
+      ],
+      "result": "storm"
+    },
+    {
+      "ingredients": [
+        "ocean",
+        "rain",
+        "storm",
+        "wind"
+      ],
+      "result": "hurricane"
+    },
+    {
+      "ingredients": [
+        "fire",
+        "lava",
+        "mountain"
+      ],
+      "result": "volcano"
+    },
+    {
+      "ingredients": [
+        "light",
+        "rain",
+        "sun"
+      ],
+      "result": "rainbow"
+    },
+    {
+      "ingredients": [
+        "ice",
+        "night",
+        "sky",
+        "sun"
+      ],
+      "result": "aurora"
+    },
+    {
+      "ingredients": [
+        "house",
+        "light",
+        "sea"
+      ],
+      "result": "lighthouse"
+    },
+    {
+      "ingredients": [
+        "metal",
+        "steam",
+        "wheel"
+      ],
+      "result": "steam_engine"
+    },
+    {
+      "ingredients": [
+        "bird",
+        "engine",
+        "metal",
+        "wind"
+      ],
+      "result": "airplane"
+    },
+    {
+      "ingredients": [
+        "fire",
+        "fuel",
+        "metal",
+        "sky"
+      ],
+      "result": "rocket"
+    },
+    {
+      "ingredients": [
+        "computer",
+        "rocket",
+        "star",
+        "steel"
+      ],
+      "result": "spaceship"
+    },
+    {
+      "ingredients": [
+        "astronaut",
+        "computer",
+        "satellite",
+        "solar_panel",
+        "steel"
+      ],
+      "result": "space_station"
+    },
+    {
+      "ingredients": [
+        "battery",
+        "computer",
+        "glass",
+        "telephone"
+      ],
+      "result": "smartphone"
+    },
+    {
+      "ingredients": [
+        "electricity",
+        "metal",
+        "microchip",
+        "wire"
+      ],
+      "result": "robot"
+    },
+    {
+      "ingredients": [
+        "computer",
+        "human",
+        "knowledge",
+        "software"
+      ],
+      "result": "ai"
+    },
+    {
+      "ingredients": [
+        "gravity",
+        "moon",
+        "planet",
+        "sun"
+      ],
+      "result": "solar_system"
+    },
+    {
+      "ingredients": [
+        "black_hole",
+        "gravity",
+        "nebula",
+        "star"
+      ],
+      "result": "galaxy"
+    },
+    {
+      "ingredients": [
+        "fire",
+        "gunpowder",
+        "rainbow",
+        "sky"
+      ],
+      "result": "fireworks"
+    },
+    {
+      "ingredients": [
+        "knowledge",
+        "library",
+        "school",
+        "science"
+      ],
+      "result": "university"
+    },
+    {
+      "ingredients": [
+        "brick",
+        "king",
+        "knight",
+        "wall"
+      ],
+      "result": "castle"
+    },
+    {
+      "ingredients": [
+        "alchemy",
+        "crystal",
+        "water"
+      ],
+      "result": "potion"
+    },
+    {
+      "ingredients": [
+        "crystal",
+        "glass",
+        "magic"
+      ],
+      "result": "crystal_ball"
+    },
+    {
+      "ingredients": [
+        "clock",
+        "energy",
+        "portal",
+        "quantum",
+        "steel"
+      ],
+      "result": "time_machine"
+    },
+    {
+      "ingredients": [
+        "alchemy",
+        "crystal",
+        "diamond",
+        "fire",
+        "gold"
+      ],
+      "result": "philosophers_stone",
+      "secret": true
+    },
+    {
+      "ingredients": [
+        "honey",
+        "life",
+        "moon",
+        "potion",
+        "sun"
+      ],
+      "result": "elixir_of_life",
+      "secret": true
+    },
+    {
+      "ingredients": [
+        "king",
+        "lake",
+        "magic",
+        "steel",
+        "sword"
+      ],
+      "result": "excalibur",
+      "secret": true
+    },
+    {
+      "ingredients": [
+        "city",
+        "crystal",
+        "island",
+        "ocean",
+        "temple"
+      ],
+      "result": "atlantis",
+      "secret": true
+    },
+    {
+      "ingredients": [
+        "energy",
+        "light",
+        "space",
+        "supernova",
+        "time",
+        "universe"
+      ],
+      "result": "big_bang",
+      "secret": true
+    },
+    {
+      "ingredients": [
+        "earth",
+        "life",
+        "magic",
+        "sun",
+        "tree",
+        "water"
+      ],
+      "result": "world_tree",
+      "secret": true
     }
   ]
 }

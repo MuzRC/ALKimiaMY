@@ -1617,3 +1617,428 @@ button, input {
     width: calc(100% - 10px);
   }
 }
+
+
+/* ================= HEX FORGE RING (v1.1) ================= */
+
+.hex-forge-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 58px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px 4px 10px;
+  pointer-events: none;
+}
+
+.hex-forge-stage {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  pointer-events: auto;
+  touch-action: none;
+  flex-shrink: 0;
+}
+
+.hex-links-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hex-link-line {
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.72;
+  transition: opacity 0.18s ease, stroke-width 0.18s ease;
+}
+
+.hex-link-line.active-pulse {
+  stroke-width: 4.5;
+  opacity: 1;
+}
+
+.hex-outer-slots {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+}
+
+.hex-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+}
+
+.hex-bg-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hex-poly {
+  fill: var(--surface-elev);
+  stroke: var(--border-strong);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  transition: fill 0.16s ease, stroke 0.16s ease;
+}
+
+.hex-outer.empty .hex-poly {
+  stroke-dasharray: 8 6;
+  fill: var(--surface-alt);
+  opacity: 0.85;
+}
+
+.hex-outer.filled .hex-poly {
+  stroke-width: 4.5;
+}
+
+.hex-outer.cat-water .hex-poly { stroke: var(--cat-water); }
+.hex-outer.cat-fire .hex-poly { stroke: var(--cat-fire); }
+.hex-outer.cat-earth .hex-poly { stroke: var(--cat-earth); }
+.hex-outer.cat-wind .hex-poly { stroke: var(--cat-wind); }
+.hex-outer.cat-life .hex-poly { stroke: var(--cat-life); }
+.hex-outer.cat-human .hex-poly { stroke: var(--cat-human); }
+.hex-outer.cat-tech .hex-poly { stroke: var(--cat-tech); }
+.hex-outer.cat-cosmic .hex-poly { stroke: var(--cat-cosmic); }
+.hex-outer.cat-misc .hex-poly { stroke: var(--cat-misc); }
+.hex-outer.secret-glow .hex-poly { stroke: #A855F7; stroke-width: 5; }
+
+.hex-outer.drop-hot {
+  transform: translate(-50%, -50%) scale(1.13);
+}
+
+.hex-outer.drop-hot .hex-poly {
+  stroke: var(--gold) !important;
+  stroke-width: 6 !important;
+}
+
+.hex-outer.replace-pulse {
+  animation: hexSlotPop 0.25s ease;
+}
+
+.hex-slot-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 90%;
+  pointer-events: none;
+}
+
+.hex-slot-num {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-muted);
+  opacity: 0.65;
+}
+
+.hex-slot-emoji {
+  font-size: 25px;
+  line-height: 1.05;
+}
+
+.hex-slot-label {
+  position: absolute;
+  bottom: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 84px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 4;
+  pointer-events: none;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Center Hexagon */
+.hex-center {
+  z-index: 4;
+}
+
+.hex-center.idle .hex-poly {
+  fill: var(--surface-alt);
+  stroke: var(--border-strong);
+  stroke-width: 4;
+}
+
+.hex-center.ready .hex-poly {
+  fill: var(--primary);
+  stroke: #7DD3FC;
+  stroke-width: 5;
+}
+
+.hex-center.mixing .hex-poly {
+  fill: var(--surface);
+  stroke: var(--gold);
+  stroke-width: 5.5;
+}
+
+.hex-center.mixing {
+  animation: hexMixPulse 0.72s infinite alternate;
+}
+
+.hex-center.result .hex-poly {
+  fill: var(--surface);
+  stroke: var(--primary);
+  stroke-width: 5;
+}
+
+.hex-center.result.cat-water .hex-poly { stroke: var(--cat-water); }
+.hex-center.result.cat-fire .hex-poly { stroke: var(--cat-fire); }
+.hex-center.result.cat-earth .hex-poly { stroke: var(--cat-earth); }
+.hex-center.result.cat-wind .hex-poly { stroke: var(--cat-wind); }
+.hex-center.result.cat-life .hex-poly { stroke: var(--cat-life); }
+.hex-center.result.cat-human .hex-poly { stroke: var(--cat-human); }
+.hex-center.result.cat-tech .hex-poly { stroke: var(--cat-tech); }
+.hex-center.result.cat-cosmic .hex-poly { stroke: var(--cat-cosmic); }
+.hex-center.result.secret-glow .hex-poly { stroke: #A855F7; fill: rgba(168, 85, 247, 0.14); stroke-width: 6; }
+
+.hex-center.shake-reject {
+  animation: cardShake 0.34s ease;
+}
+
+.hex-center-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4px;
+  pointer-events: none;
+}
+
+.hex-center-hint {
+  font-size: var(--fs-body);
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.hex-center-mix-label {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--primary-text);
+  letter-spacing: 0.4px;
+}
+
+.hex-center-mix-sub {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary-text);
+  opacity: 0.9;
+}
+
+.hex-center-mixing-label {
+  font-size: var(--fs-body);
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.hex-center-result-emoji {
+  font-size: 31px;
+  line-height: 1.05;
+}
+
+.hex-center-result-name {
+  margin-top: 2px;
+  max-width: 78px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Status & Mix Action strip below ring */
+.hex-status-strip {
+  margin-top: 10px;
+  min-height: 40px;
+  max-width: 96%;
+  padding: 4px 8px 4px 12px;
+  border-radius: 999px;
+  background: var(--surface-elev);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  display: inline-flex;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.hex-status-text {
+  font-size: var(--fs-floor);
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 240px;
+}
+
+.mix-strip-btn {
+  margin-left: 10px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: none;
+  background: var(--primary);
+  color: var(--primary-text);
+  font-size: var(--fs-floor);
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.onboarding-hint {
+  top: 8px;
+  max-width: 350px;
+}
+
+@keyframes hexMixPulse {
+  from { transform: translate(-50%, -50%) scale(0.96); }
+  to { transform: translate(-50%, -50%) scale(1.06); }
+}
+
+@keyframes hexSlotPop {
+  0% { transform: translate(-50%, -50%) scale(0.84); }
+  60% { transform: translate(-50%, -50%) scale(1.1); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+/* ================= SECRET GRIMOIRE (6 SECRET RECIPES) ================= */
+
+.secret-pill {
+  border-color: rgba(168, 85, 247, 0.65);
+  color: #7E22CE;
+}
+
+body.theme-dark .secret-pill {
+  color: #E9D5FF;
+}
+
+.secret-pill.active {
+  background: #7E22CE;
+  border-color: #A855F7;
+  color: #FFFFFF;
+}
+
+.secret-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -5px;
+}
+
+.secret-card {
+  width: calc(100% - 10px);
+  margin: 5px;
+  padding: 13px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+}
+
+.secret-card.unlocked {
+  border-color: #A855F7;
+  box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.25);
+}
+
+.secret-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.secret-card-title {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.secret-count-badge {
+  font-size: var(--fs-floor);
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+}
+
+.secret-card.unlocked .secret-count-badge {
+  background: rgba(168, 85, 247, 0.2);
+  color: #9333EA;
+}
+
+body.theme-dark .secret-card.unlocked .secret-count-badge {
+  color: #E9D5FF;
+}
+
+.secret-clue {
+  margin: 0 0 8px 0;
+  font-size: var(--fs-body);
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.secret-formula {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.el-chip.is-secret {
+  border-color: #A855F7;
+  box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.25), var(--shadow-sm);
+}
+
+.toast-item.toast-secret {
+  border-color: #A855F7;
+  box-shadow: 0 6px 20px rgba(168, 85, 247, 0.4);
+}
+
+@media (min-width: 760px) and (orientation: landscape) {
+  .secret-card {
+    width: calc(50% - 10px);
+  }
+}

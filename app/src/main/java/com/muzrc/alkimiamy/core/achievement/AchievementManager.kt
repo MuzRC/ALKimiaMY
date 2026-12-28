@@ -22,14 +22,11 @@ data class ClaimResult(
 )
 
 /**
- * Evaluates all 18 long-term 5-tier medal tracks and handles explicit Claim / Claim All flows.
+ * Evaluates all 20 long-term 5-tier medal tracks (100 tiers total, including
+ * Secret Grimoire & Hex Architect) and handles explicit Claim / Claim All flows.
  */
 class AchievementManager(private val dao: CraftDao) {
 
-    /**
-     * Recomputes every medal's current progress and unlockedTier from Room DB state.
-     * Returns any medals that just crossed into a newly claimable tier.
-     */
     suspend fun recalculateAll(profile: PlayerProfileEntity): List<MedalReadyEvent> {
         val existingMap = dao.getAllAchievements().associateBy { it.achievementId }
 
@@ -38,12 +35,14 @@ class AchievementManager(private val dao: CraftDao) {
         val discoveredBase = dao.countDiscoveredBaseElements()
         val basePercent = if (totalBase > 0) (discoveredBase * 100) / totalBase else 0
         val discoveredAi = dao.countDiscoveredAiElements()
+        val discoveredSecrets = dao.countDiscoveredSecretElements()
         val maxTier = dao.getMaxDiscoveredTier()
         val categoryCounts = dao.getDiscoveredCategoryCounts().associate { it.category to it.count }
 
         val metrics: Map<String, Int> = mapOf(
             "total_elements" to (discoveredTotal - 4).coerceAtLeast(0),
             "total_crafts" to profile.totalCrafts,
+            "hex_architect" to profile.multiMixCrafts,
             "base_completion" to basePercent,
             "ai_discoveries" to discoveredAi,
             "max_tier" to maxTier,
@@ -56,6 +55,7 @@ class AchievementManager(private val dao: CraftDao) {
             "cat_human" to (categoryCounts["human"] ?: 0),
             "cat_tech" to (categoryCounts["tech"] ?: 0),
             "cat_cosmic" to (categoryCounts["cosmic"] ?: 0),
+            "secret_grimoire" to discoveredSecrets,
             "double_trouble" to profile.sameElementCrafts,
             "clean_freak" to profile.sweepCount,
             "stubborn_mind" to profile.failedCrafts,
@@ -69,7 +69,6 @@ class AchievementManager(private val dao: CraftDao) {
         for (spec in AchievementDefinitions.ALL) {
             val prev = existingMap[spec.id]
             val value = metrics[spec.id] ?: 0
-            // Never regress an already unlocked tier (e.g. if AI cache is cleared)
             val computedTier = AchievementDefinitions.computeTier(spec, value)
             val prevUnlocked = prev?.unlockedTier ?: 0
             val prevClaimed = prev?.claimedTier ?: 0
@@ -102,10 +101,6 @@ class AchievementManager(private val dao: CraftDao) {
         return newlyReady
     }
 
-    /**
-     * Claims the next pending metal tier (Bronze -> Silver -> Gold -> Platinum -> Mythic)
-     * one step at a time so each promotion triggers its own visual celebration.
-     */
     suspend fun claimNextTier(achievementId: String): ClaimResult {
         val current = dao.getAchievement(achievementId) ?: return ClaimResult(claimed = false)
         if (current.claimedTier >= current.unlockedTier) {
@@ -130,9 +125,6 @@ class AchievementManager(private val dao: CraftDao) {
         )
     }
 
-    /**
-     * Claims all ready medal tiers across every track in a single action.
-     */
     suspend fun claimAll(): ClaimResult {
         val all = dao.getAllAchievements()
         val now = System.currentTimeMillis()

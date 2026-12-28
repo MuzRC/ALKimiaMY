@@ -25,11 +25,26 @@ interface CraftDao {
     @Query("SELECT * FROM elements WHERE discovered = 1 ORDER BY discoveredAt ASC, name ASC")
     suspend fun getDiscoveredElements(): List<ElementEntity>
 
+    @Query("SELECT id FROM elements WHERE discovered = 1")
+    suspend fun getDiscoveredElementIds(): List<String>
+
     @Query("SELECT * FROM elements")
     suspend fun getAllElements(): List<ElementEntity>
 
+    @Query("SELECT * FROM elements WHERE isSecret = 1 ORDER BY tier ASC, name ASC")
+    suspend fun getSecretElements(): List<ElementEntity>
+
+    @Query("SELECT COUNT(*) FROM elements WHERE isSecret = 1")
+    suspend fun countTotalSecretElements(): Int
+
+    @Query("SELECT COUNT(*) FROM elements WHERE isSecret = 1 AND discovered = 1")
+    suspend fun countDiscoveredSecretElements(): Int
+
     @Query("SELECT name FROM elements WHERE category IN (:categories) ORDER BY discovered DESC, useCount DESC LIMIT :limit")
     suspend fun getElementNamesByCategories(categories: List<String>, limit: Int): List<String>
+
+    @Query("UPDATE elements SET isSecret = 1 WHERE id = :id")
+    suspend fun markElementAsSecret(id: String)
 
     @Query(
         "UPDATE elements SET discovered = 1, discoveredAt = :discoveredAt, " +
@@ -45,7 +60,7 @@ interface CraftDao {
     @Query(
         "UPDATE elements SET discovered = :discovered, discoveredAt = :discoveredAt, " +
             "firstRecipePairKey = :firstRecipePairKey, useCount = :useCount, " +
-            "tier = :tier, isFirstDiscovery = :isFirstDiscovery WHERE id = :id"
+            "tier = :tier, isFirstDiscovery = :isFirstDiscovery, isSecret = :isSecret WHERE id = :id"
     )
     suspend fun restoreElementState(
         id: String,
@@ -54,16 +69,17 @@ interface CraftDao {
         firstRecipePairKey: String?,
         useCount: Int,
         tier: Int,
-        isFirstDiscovery: Boolean
+        isFirstDiscovery: Boolean,
+        isSecret: Boolean
     )
 
     @Query("SELECT COUNT(*) FROM elements WHERE discovered = 1")
     suspend fun countDiscoveredElements(): Int
 
-    @Query("SELECT COUNT(*) FROM elements WHERE source IN ('starter', 'base')")
+    @Query("SELECT COUNT(*) FROM elements WHERE source IN ('starter', 'base') AND isSecret = 0")
     suspend fun countTotalBaseElements(): Int
 
-    @Query("SELECT COUNT(*) FROM elements WHERE source IN ('starter', 'base') AND discovered = 1")
+    @Query("SELECT COUNT(*) FROM elements WHERE source IN ('starter', 'base') AND isSecret = 0 AND discovered = 1")
     suspend fun countDiscoveredBaseElements(): Int
 
     @Query("SELECT COUNT(*) FROM elements WHERE source = 'ai' AND discovered = 1")
@@ -101,8 +117,11 @@ interface CraftDao {
     @Query("SELECT * FROM recipes WHERE pairKey = :pairKey LIMIT 1")
     suspend fun getRecipeByPairKey(pairKey: String): RecipeEntity?
 
-    @Query("SELECT * FROM recipes WHERE resultElementId = :elementId AND discoveredByPlayer = 1 ORDER BY createdAt ASC")
+    @Query("SELECT * FROM recipes WHERE resultElementId = :elementId AND discoveredByPlayer = 1 ORDER BY ingredientCount ASC, createdAt ASC")
     suspend fun getDiscoveredRecipesForElement(elementId: String): List<RecipeEntity>
+
+    @Query("SELECT * FROM recipes WHERE isSecret = 1 ORDER BY resultElementId ASC")
+    suspend fun getAllSecretRecipes(): List<RecipeEntity>
 
     @Query("SELECT * FROM recipes WHERE source = 'ai' OR discoveredByPlayer = 1")
     suspend fun getPlayerOrAiRecipes(): List<RecipeEntity>
@@ -110,18 +129,19 @@ interface CraftDao {
     @Query("UPDATE recipes SET discoveredByPlayer = 1 WHERE pairKey = :pairKey")
     suspend fun markRecipeDiscovered(pairKey: String)
 
-    @Query("SELECT COUNT(*) FROM recipes WHERE source = 'base'")
+    @Query("UPDATE recipes SET isSecret = 1 WHERE pairKey = :pairKey")
+    suspend fun markRecipeAsSecret(pairKey: String)
+
+    @Query("SELECT COUNT(*) FROM recipes WHERE source = 'base' AND isSecret = 0")
     suspend fun countBaseRecipes(): Int
 
     @Query(
         "SELECT r.* FROM recipes r " +
-            "INNER JOIN elements a ON r.elementAId = a.id " +
-            "INNER JOIN elements b ON r.elementBId = b.id " +
             "INNER JOIN elements res ON r.resultElementId = res.id " +
-            "WHERE r.source = 'base' AND a.discovered = 1 AND b.discovered = 1 AND res.discovered = 0 " +
-            "ORDER BY res.tier ASC, r.pairKey ASC LIMIT 25"
+            "WHERE r.source = 'base' AND r.isSecret = 0 AND res.isSecret = 0 AND res.discovered = 0 " +
+            "ORDER BY r.ingredientCount ASC, res.tier ASC, r.pairKey ASC LIMIT 120"
     )
-    suspend fun getCraftableUndiscoveredBaseRecipes(): List<RecipeEntity>
+    suspend fun getUndiscoveredNonSecretBaseRecipes(): List<RecipeEntity>
 
     @Query("DELETE FROM recipes WHERE source = 'ai'")
     suspend fun deleteAiRecipes()

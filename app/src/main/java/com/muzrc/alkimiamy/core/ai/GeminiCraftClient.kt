@@ -1,10 +1,12 @@
 package com.muzrc.alkimiamy.core.ai
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedReader
+import java.io.IOException
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
@@ -12,12 +14,17 @@ import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
+import java.util.Locale
 
 sealed class AiCraftResponse {
     data class Success(
         val rawName: String,
         val rawEmoji: String,
         val rawCategory: String
+    ) : AiCraftResponse()
+
+    data class TimedOut(
+        val reason: String
     ) : AiCraftResponse()
 
     data class ServerRejected(
@@ -38,7 +45,9 @@ data class TestKeyResult(
 
 /**
  * Lightweight zero-dependency REST client for Google Gemini API (BYOK mode).
- * Sends API key via x-goog-api-key header rather than query parameters.
+ * Fixes frequent timeouts on thinking models by disabling thinkingBudget where
+ * supported (e.g., gemini-2.5-flash), raising maxOutputTokens to 512, retrying
+ * once on transient timeout/IO errors, and distinguishing timeouts from hard rejections.
  */
 class GeminiCraftClient {
 
@@ -48,10 +57,62 @@ class GeminiCraftClient {
         existingHints: List<String>,
         apiKey: String,
         modelName: String
+    ): AiCraftResponse = craftMany(listOf(elementA, elementB), existingHints, apiKey, modelName)
+
+    suspend fun craftMany(
+        elements: List<String>,
+        existingHints: List<String>,
+        apiKey: String,
+        modelName: String
     ): AiCraftResponse = withContext(Dispatchers.IO) {
+        val cleanModel = modelName.trim().removePrefix("models/")
+        var includeThinkingDisable = shouldDisableThinking(cleanModel)
+
+        var attempt = 0
+        var lastTimeoutMsg = "AI request timed out."
+
+        while (attempt <= MAX_TRANSIENT_RETRIES) {
+            val result = executeCraftRequest(
+                elements = elements,
+                existingHints = existingHints,
+                apiKey = apiKey,
+                modelName = cleanModel,
+                disableThinking = includeThinkingDisable
+            )
+
+            // Fallback cleanly if a custom model rejects thinkingConfig with HTTP 400
+            if (result is AiCraftResponse.ServerRejected &&
+                result.httpCode == 400 &&
+                includeThinkingDisable &&
+                result.reason.lowercase(Locale.US).contains("thinking")
+            ) {
+                includeThinkingDisable = false
+                continue
+            }
+
+            if (result is AiCraftResponse.TimedOut && attempt < MAX_TRANSIENT_RETRIES) {
+                lastTimeoutMsg = result.reason
+                attempt++
+                delay(RETRY_DELAY_MS)
+                continue
+            }
+
+            return@withContext result
+        }
+
+        AiCraftResponse.TimedOut(lastTimeoutMsg)
+    }
+
+    private fun executeCraftRequest(
+        elements: List<String>,
+        existingHints: List<String>,
+        apiKey: String,
+        modelName: String,
+        disableThinking: Boolean
+    ): AiCraftResponse {
         var connection: HttpURLConnection? = null
-        try {
-            val encodedModel = URLEncoder.encode(modelName.trim(), "UTF-8")
+        return try {
+            val encodedModel = URLEncoder.encode(modelName, "UTF-8")
             val url = URL("$BASE_URL/$encodedModel:generateContent")
             connection = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
@@ -60,10 +121,11 @@ class GeminiCraftClient {
                 doInput = true
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+                setRequestProperty("Connection", "close")
                 setRequestProperty("x-goog-api-key", apiKey)
             }
 
-            val requestBody = buildCraftPayload(elementA, elementB, existingHints)
+            val requestBody = buildCraftPayload(elements, existingHints, disableThinking)
             OutputStreamWriter(connection.outputStream, StandardCharsets.UTF_8).use { writer ->
                 writer.write(requestBody.toString())
                 writer.flush()
@@ -73,7 +135,7 @@ class GeminiCraftClient {
             val bodyText = readStream(if (code in 200..299) connection.inputStream else connection.errorStream)
 
             if (code !in 200..299) {
-                return@withContext AiCraftResponse.ServerRejected(
+                return AiCraftResponse.ServerRejected(
                     httpCode = code,
                     reason = describeHttpError(code, bodyText)
                 )
@@ -81,7 +143,9 @@ class GeminiCraftClient {
 
             parseCraftResponse(bodyText)
         } catch (_: SocketTimeoutException) {
-            AiCraftResponse.ServerRejected(0, "AI request timed out. Switched to Offline mode.")
+            AiCraftResponse.TimedOut("AI took too long to respond (timeout). You can try again.")
+        } catch (e: IOException) {
+            AiCraftResponse.TimedOut("Unstable connection (${e.javaClass.simpleName}). Try again.")
         } catch (e: Exception) {
             AiCraftResponse.ServerRejected(
                 0,
@@ -92,9 +156,6 @@ class GeminiCraftClient {
         }
     }
 
-    /**
-     * Verifies both the user's BYOK key and chosen model via a zero-token metadata GET request.
-     */
     suspend fun testApiKey(apiKey: String, modelName: String): TestKeyResult = withContext(Dispatchers.IO) {
         val trimmedKey = apiKey.trim()
         if (trimmedKey.isEmpty()) {
@@ -102,12 +163,12 @@ class GeminiCraftClient {
         }
         var connection: HttpURLConnection? = null
         try {
-            val encodedModel = URLEncoder.encode(modelName.trim(), "UTF-8")
+            val encodedModel = URLEncoder.encode(modelName.trim().removePrefix("models/"), "UTF-8")
             val url = URL("$BASE_URL/$encodedModel")
             connection = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = CONNECT_TIMEOUT_MS
-                readTimeout = READ_TIMEOUT_MS
+                readTimeout = TEST_READ_TIMEOUT_MS
                 setRequestProperty("x-goog-api-key", trimmedKey)
             }
 
@@ -132,28 +193,44 @@ class GeminiCraftClient {
         }
     }
 
+    private fun shouldDisableThinking(modelName: String): Boolean {
+        val lower = modelName.lowercase(Locale.US)
+        return lower.startsWith("gemini-2.5-flash")
+    }
+
     private fun buildCraftPayload(
-        elementA: String,
-        elementB: String,
-        existingHints: List<String>
+        elements: List<String>,
+        existingHints: List<String>,
+        disableThinking: Boolean
     ): JSONObject {
         val systemText = buildString {
-            append("You are the crafting alchemy engine for ALKimiaMY. ")
-            append("Given two elements, invent one logical, creative, family-friendly resulting concept. ")
+            append("You are the alchemy synthesis engine for ALKimiaMY. ")
+            append("Given 2 to 6 input elements, synthesize ONE logical, creative, family-friendly resulting concept. ")
             append("Rules: ")
             append("1) Respond strictly in US English. ")
-            append("2) 'name' must be 1 to 3 concise words (never a sentence, never lazy concatenation). ")
-            append("3) 'emoji' must be exactly ONE classic pre-2017 Unicode emoji (no skin tones, no ZWJ combos). ")
-            append("4) 'category' must be strictly one of: water, fire, earth, wind, life, human, tech, cosmic, misc. ")
-            append("5) If the ideal result matches a concept in the Existing list, reuse that exact name. ")
-            append("6) Output ONLY a JSON object: {\"name\":\"...\",\"emoji\":\"...\",\"category\":\"...\"}.")
+            append("2) 'name' must be 1 to 3 concise words (never a sentence, never concatenating all ingredient names). ")
+            append("3) For 3 to 6 elements, distill their shared essence into a single iconic noun or concept. ")
+            append("4) 'emoji' must be exactly ONE classic pre-2017 Unicode emoji (no skin tones, no ZWJ combos). ")
+            append("5) 'category' must be strictly one of: water, fire, earth, wind, life, human, tech, cosmic, misc. ")
+            append("6) If the ideal result matches a concept in the Existing list, reuse that exact name. ")
+            append("7) Output ONLY a JSON object: {\"name\":\"...\",\"emoji\":\"...\",\"category\":\"...\"}.")
         }
 
+        val combinedFormula = elements.joinToString(" + ") { "\"$it\"" }
         val userText = buildString {
-            append("Combine: \"$elementA\" + \"$elementB\"")
+            append("Combine (${elements.size} elements): $combinedFormula")
             if (existingHints.isNotEmpty()) {
                 append("\nExisting nearby concepts: ")
                 append(existingHints.take(24).joinToString(", "))
+            }
+        }
+
+        val genConfig = JSONObject().apply {
+            put("temperature", 0.4)
+            put("maxOutputTokens", MAX_OUTPUT_TOKENS)
+            put("responseMimeType", "application/json")
+            if (disableThinking) {
+                put("thinkingConfig", JSONObject().put("thinkingBudget", 0))
             }
         }
 
@@ -173,14 +250,7 @@ class GeminiCraftClient {
                         .put("parts", JSONArray().put(JSONObject().put("text", userText)))
                 )
             )
-            put(
-                "generationConfig",
-                JSONObject().apply {
-                    put("temperature", 0.45)
-                    put("maxOutputTokens", 120)
-                    put("responseMimeType", "application/json")
-                }
-            )
+            put("generationConfig", genConfig)
         }
     }
 
@@ -200,7 +270,9 @@ class GeminiCraftClient {
 
             val textBuilder = StringBuilder()
             for (i in 0 until parts.length()) {
-                val partText = parts.getJSONObject(i).optString("text", "")
+                val partObj = parts.getJSONObject(i)
+                if (partObj.optBoolean("thought", false)) continue
+                val partText = partObj.optString("text", "")
                 if (partText.isNotBlank()) textBuilder.append(partText)
             }
 
@@ -270,6 +342,10 @@ class GeminiCraftClient {
     companion object {
         private const val BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
         private const val CONNECT_TIMEOUT_MS = 10_000
-        private const val READ_TIMEOUT_MS = 18_000
+        private const val READ_TIMEOUT_MS = 25_000
+        private const val TEST_READ_TIMEOUT_MS = 15_000
+        private const val MAX_OUTPUT_TOKENS = 512
+        private const val MAX_TRANSIENT_RETRIES = 1
+        private const val RETRY_DELAY_MS = 700L
     }
 }

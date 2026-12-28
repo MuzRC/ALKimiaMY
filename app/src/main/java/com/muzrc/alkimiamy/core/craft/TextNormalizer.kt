@@ -4,7 +4,8 @@ import java.util.Locale
 
 /**
  * Deterministic US-English text normalization, anti-duplicate matching,
- * category sanitization, and Android 8 (API 26) safe emoji validation.
+ * canonical 2..6 ingredient combo keys, category sanitization, and
+ * Android 8 (API 26) safe emoji validation.
  */
 object TextNormalizer {
 
@@ -14,7 +15,6 @@ object TextNormalizer {
 
     private val LEADING_ARTICLES = listOf("the ", "a ", "an ")
 
-    // Unambiguous UK -> US spelling normalization and direct duplicate aliases
     private val WORD_ALIASES: Map<String, String> = mapOf(
         "vapour" to "vapor",
         "colour" to "color",
@@ -60,7 +60,6 @@ object TextNormalizer {
         "TV", "GPS", "USB", "EMP", "TNT", "BBQ", "DJ", "IQ", "UV", "CO2"
     )
 
-    // Words ending in 's' that must never be stripped to a broken stem
     private val SINGULAR_EXCEPTIONS: Set<String> = setOf(
         "gas", "glass", "grass", "bus", "lens", "news", "mars", "venus", "uranus",
         "atlas", "chaos", "cosmos", "cactus", "octopus", "virus", "fungus", "moss",
@@ -73,13 +72,12 @@ object TextNormalizer {
         "hummus", "citrus", "lotus", "walrus", "platypus", "hippopotamus",
         "rhinoceros", "albatross", "pegasus", "cerberus", "icarus", "zeus", "hades",
         "ares", "hermes", "helios", "chronos", "thanatos", "anubis", "osiris",
-        "horus", "isis", "polaris", "sirius", "antares", "deimos", "phobos", "abyss"
+        "horus", "isis", "polaris", "sirius", "antares", "deimos", "phobos", "abyss",
+        "atlantis"
     )
 
     fun canonicalPairKey(idA: String, idB: String): String {
-        val a = idA.trim().lowercase(Locale.US)
-        val b = idB.trim().lowercase(Locale.US)
-        return if (a <= b) "$a::$b" else "$b::$a"
+        return canonicalComboKey(listOf(idA, idB))
     }
 
     fun sortedPair(idA: String, idB: String): Pair<String, String> {
@@ -88,10 +86,27 @@ object TextNormalizer {
         return if (a <= b) a to b else b to a
     }
 
-    /**
-     * Cleans an AI or user-provided element name into a crisp US-English title.
-     * Returns null if empty, malformed, or excessively long.
-     */
+    fun canonicalComboKey(ids: List<String>): String {
+        return sortedIngredientIds(ids).joinToString("::")
+    }
+
+    fun sortedIngredientIds(ids: List<String>): List<String> {
+        return ids.map { it.trim().lowercase(Locale.US) }
+            .filter { it.isNotEmpty() }
+            .sorted()
+    }
+
+    fun encodeIngredientIds(ids: List<String>): String {
+        return sortedIngredientIds(ids).joinToString(",")
+    }
+
+    fun decodeIngredientIds(encoded: String, fallbackA: String, fallbackB: String): List<String> {
+        val parsed = encoded.split(",")
+            .map { it.trim().lowercase(Locale.US) }
+            .filter { it.isNotEmpty() }
+        return if (parsed.size >= 2) parsed else sortedIngredientIds(listOf(fallbackA, fallbackB))
+    }
+
     fun sanitizeDisplayName(raw: String?): String? {
         if (raw.isNullOrBlank()) return null
         val cleaned = raw
@@ -123,11 +138,6 @@ object TextNormalizer {
         return if (result.length in 1..32) result else null
     }
 
-    /**
-     * Produces the strict deduplication key stored with a UNIQUE index in Room.
-     * Examples: "The Moon" -> "moon", "Ice-Cream" / "Ice Cream" -> "icecream",
-     * "Water Vapour" -> "watervapor".
-     */
     fun normalizeKey(name: String): String {
         var text = name.trim().lowercase(Locale.US)
         for (article in LEADING_ARTICLES) {
@@ -145,9 +155,6 @@ object TextNormalizer {
         return mappedWords.joinToString("")
     }
 
-    /**
-     * Produces a clean canonical element ID slug (e.g. "Black Hole" -> "black_hole").
-     */
     fun toSlugId(name: String): String {
         var text = name.trim().lowercase(Locale.US)
         for (article in LEADING_ARTICLES) {
@@ -168,10 +175,6 @@ object TextNormalizer {
         return slug.ifEmpty { "element_${System.currentTimeMillis()}" }
     }
 
-    /**
-     * Generates safe candidate singular normalizedKeys to check against existing DB rows.
-     * A singular match is only adopted if that singular element already exists in Room.
-     */
     fun candidateSingularKeys(normalizedKey: String): List<String> {
         if (normalizedKey.length < 4 || SINGULAR_EXCEPTIONS.contains(normalizedKey)) {
             return emptyList()
@@ -234,20 +237,14 @@ object TextNormalizer {
         else -> "\u2728"
     }
 
-    /**
-     * Validates that the supplied emoji is a single classic symbol supported by Android 8.0 (API 26)
-     * without ZWJ sequences or newer Emoji 12+ codepoints that render as missing boxes.
-     */
     fun sanitizeEmojiForAndroid8(raw: String?, category: String): String {
         if (raw.isNullOrBlank()) return categoryFallbackEmoji(category)
         val trimmed = raw.trim()
-        // Reject ZWJ composite sequences (often split or show boxes on Android 8)
         if (trimmed.contains('\u200D')) {
             return categoryFallbackEmoji(category)
         }
 
         val firstCp = trimmed.codePointAt(0)
-        // Reject plain ASCII letters, numbers, punctuation
         if (firstCp < 0x2000) {
             return categoryFallbackEmoji(category)
         }
@@ -258,7 +255,6 @@ object TextNormalizer {
         val sb = StringBuilder()
         sb.appendCodePoint(firstCp)
         val firstLen = Character.charCount(firstCp)
-        // Preserve optional FE0F variation selector right after base symbol
         if (trimmed.length > firstLen && trimmed[firstLen] == '\uFE0F') {
             sb.append('\uFE0F')
         }
@@ -270,18 +266,15 @@ object TextNormalizer {
             in 0x231A..0x23FA -> true
             in 0x2600..0x27BF -> true
             0x2B50, 0x2B55 -> true
-            in 0x1F300..0x1F5FF -> true // Classic Weather, Earth, Nature, Food, Objects
-            in 0x1F600..0x1F64F -> true // Classic Smileys
-            in 0x1F680..0x1F6FF -> true // Transport & Map
-            in 0x1F910..0x1F96B -> true // Safe Unicode 9/10 subset present in Android 8
-            in 0x1F980..0x1F997 -> true // Classic animals added by Emoji 5.0
-            else -> false // Excludes Emoji 11-15 (0x1FA00+) and skin-tone modifiers
+            in 0x1F300..0x1F5FF -> true
+            in 0x1F600..0x1F64F -> true
+            in 0x1F680..0x1F6FF -> true
+            in 0x1F910..0x1F96B -> true
+            in 0x1F980..0x1F997 -> true
+            else -> false
         }
     }
 
-    /**
-     * Validates and sanitizes a one-time player nickname (3..18 printable ASCII/basic chars).
-     */
     fun sanitizeNickname(raw: String?): String? {
         if (raw.isNullOrBlank()) return null
         val clean = raw

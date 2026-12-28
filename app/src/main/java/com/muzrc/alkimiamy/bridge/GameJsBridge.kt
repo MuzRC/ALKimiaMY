@@ -13,10 +13,6 @@ import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 
-/**
- * Contract fulfilled by Phase 6 (GitHubUpdateManager + ApkDownloadService)
- * without forcing MainActivity or GameJsBridge to be rewritten later.
- */
 interface AppUpdateDelegate {
     suspend fun checkForUpdates(): JSONObject
     fun startDownload(context: Context, downloadUrl: String, versionName: String): JSONObject
@@ -24,10 +20,6 @@ interface AppUpdateDelegate {
     fun getDownloadStatusJson(): JSONObject
 }
 
-/**
- * Process-wide registry so Phase 6 updater service and MainActivity can exchange
- * live progress events cleanly across lifecycle changes.
- */
 object UpdateDelegateHolder {
     @Volatile
     var delegate: AppUpdateDelegate? = null
@@ -44,9 +36,6 @@ object UpdateDelegateHolder {
     }
 }
 
-/**
- * Host callbacks implemented by MainActivity for UI/system actions.
- */
 interface BridgeHostActions {
     fun evaluateJs(script: String)
     fun onThemeChanged(theme: String)
@@ -61,19 +50,12 @@ interface BridgeHostActions {
     fun getAppContext(): Context
 }
 
-/**
- * Async JavaScript bridge exposed as `window.AndroidBridge`.
- * All Room, Keystore, and network calls run off the WebView thread and reply via
- * `window.__onNativeResponse(requestId, payload)` or `window.__onNativeEvent(name, payload)`.
- */
 class GameJsBridge(
     private val repository: GameRepository,
     private val haptics: HapticManager,
     private val scope: CoroutineScope,
     private val host: BridgeHostActions
 ) {
-
-    // ---------- Bootstrap & State ----------
 
     @JavascriptInterface
     fun getBootstrapState(requestId: String) {
@@ -107,83 +89,131 @@ class GameJsBridge(
         }
     }
 
-    // ---------- Core Hybrid Crafting ----------
-
     @JavascriptInterface
-    fun craft(requestId: String, idA: String, idB: String) {
+    fun getSecretGrimoire(requestId: String) {
         scope.launch(Dispatchers.IO) {
             try {
-                when (val outcome = repository.craft(idA, idB)) {
-                    is CraftOutcome.Success -> {
-                        if (outcome.isNewDiscovery) {
-                            haptics.discovery()
-                        } else {
-                            haptics.merge()
-                        }
-                        val pm = JSONObject(repository.getProfileAndMedalsJson())
-                        val payload = JSONObject().apply {
-                            put("status", "success")
-                            put("element", repository.elementToJson(outcome.element))
-                            put("source", outcome.source)
-                            put("isNewDiscovery", outcome.isNewDiscovery)
-                            put("isAiFirstDiscovery", outcome.isAiFirstDiscovery)
-                            put("newlyReadyMedals", medalsToJsonArray(outcome.newlyReadyMedals))
-                            put("profile", pm.getJSONObject("profile"))
-                            put("medals", pm.getJSONArray("medals"))
-                            put("settings", JSONObject(repository.getSettingsJsonString()))
-                        }
-                        sendResponse(requestId, payload)
-                    }
-
-                    is CraftOutcome.SwitchedToOffline -> {
-                        haptics.error()
-                        val pm = JSONObject(repository.getProfileAndMedalsJson())
-                        val payload = JSONObject().apply {
-                            put("status", "switched_offline")
-                            put("reason", outcome.reason)
-                            put("httpCode", outcome.httpCode)
-                            put("newlyReadyMedals", medalsToJsonArray(outcome.newlyReadyMedals))
-                            put("profile", pm.getJSONObject("profile"))
-                            put("medals", pm.getJSONArray("medals"))
-                            put("settings", JSONObject(repository.getSettingsJsonString()))
-                        }
-                        sendResponse(requestId, payload)
-                    }
-
-                    is CraftOutcome.NoRecipeOffline -> {
-                        haptics.error()
-                        val pm = JSONObject(repository.getProfileAndMedalsJson())
-                        val payload = JSONObject().apply {
-                            put("status", "no_recipe")
-                            put("hasApiKey", outcome.hasApiKey)
-                            put("isOnline", outcome.isOnline)
-                            put("reason", outcome.reason)
-                            put("newlyReadyMedals", medalsToJsonArray(outcome.newlyReadyMedals))
-                            put("profile", pm.getJSONObject("profile"))
-                            put("medals", pm.getJSONArray("medals"))
-                            put("settings", JSONObject(repository.getSettingsJsonString()))
-                        }
-                        sendResponse(requestId, payload)
-                    }
-
-                    is CraftOutcome.Error -> {
-                        haptics.error()
-                        sendResponse(
-                            requestId,
-                            JSONObject()
-                                .put("status", "error")
-                                .put("message", outcome.message)
-                        )
-                    }
-                }
+                val json = JSONObject(repository.getSecretGrimoireJson())
+                sendResponse(requestId, json)
             } catch (e: Exception) {
-                haptics.error()
-                sendError(requestId, e.message ?: "Crafting error.")
+                sendError(requestId, e.message ?: "Could not load Secret Grimoire.")
             }
         }
     }
 
-    // ---------- Offline Hints & Collection ----------
+    @JavascriptInterface
+    fun craft(requestId: String, idA: String, idB: String) {
+        scope.launch(Dispatchers.IO) {
+            dispatchCraftOutcome(requestId, repository.craft(idA, idB))
+        }
+    }
+
+    @JavascriptInterface
+    fun craftMany(requestId: String, idsJson: String) {
+        scope.launch(Dispatchers.IO) {
+            try {
+                val arr = JSONArray(idsJson)
+                val ids = ArrayList<String>(arr.length())
+                for (i in 0 until arr.length()) {
+                    val token = arr.optString(i, "").trim()
+                    if (token.isNotEmpty()) ids.add(token)
+                }
+                dispatchCraftOutcome(requestId, repository.craftMany(ids))
+            } catch (e: Exception) {
+                haptics.error()
+                sendError(requestId, e.message ?: "Invalid ingredients list.")
+            }
+        }
+    }
+
+    private suspend fun dispatchCraftOutcome(requestId: String, outcome: CraftOutcome) {
+        try {
+            when (outcome) {
+                is CraftOutcome.Success -> {
+                    when {
+                        outcome.isSecretDiscovery -> haptics.medalClaim(5)
+                        outcome.isNewDiscovery -> haptics.discovery()
+                        else -> haptics.merge()
+                    }
+                    val pm = JSONObject(repository.getProfileAndMedalsJson())
+                    val payload = JSONObject().apply {
+                        put("status", "success")
+                        put("element", repository.elementToJson(outcome.element))
+                        put("source", outcome.source)
+                        put("isNewDiscovery", outcome.isNewDiscovery)
+                        put("isAiFirstDiscovery", outcome.isAiFirstDiscovery)
+                        put("isSecretDiscovery", outcome.isSecretDiscovery)
+                        put("ingredientCount", outcome.ingredientCount)
+                        put("newlyReadyMedals", medalsToJsonArray(outcome.newlyReadyMedals))
+                        put("profile", pm.getJSONObject("profile"))
+                        put("medals", pm.getJSONArray("medals"))
+                        put("secrets", pm.getJSONObject("secrets"))
+                        put("settings", JSONObject(repository.getSettingsJsonString()))
+                    }
+                    sendResponse(requestId, payload)
+                }
+
+                is CraftOutcome.TimedOut -> {
+                    haptics.error()
+                    val pm = JSONObject(repository.getProfileAndMedalsJson())
+                    val payload = JSONObject().apply {
+                        put("status", "timeout")
+                        put("reason", outcome.reason)
+                        put("autoSwitchedOffline", outcome.autoSwitchedOffline)
+                        put("newlyReadyMedals", medalsToJsonArray(outcome.newlyReadyMedals))
+                        put("profile", pm.getJSONObject("profile"))
+                        put("medals", pm.getJSONArray("medals"))
+                        put("settings", JSONObject(repository.getSettingsJsonString()))
+                    }
+                    sendResponse(requestId, payload)
+                }
+
+                is CraftOutcome.SwitchedToOffline -> {
+                    haptics.error()
+                    val pm = JSONObject(repository.getProfileAndMedalsJson())
+                    val payload = JSONObject().apply {
+                        put("status", "switched_offline")
+                        put("reason", outcome.reason)
+                        put("httpCode", outcome.httpCode)
+                        put("newlyReadyMedals", medalsToJsonArray(outcome.newlyReadyMedals))
+                        put("profile", pm.getJSONObject("profile"))
+                        put("medals", pm.getJSONArray("medals"))
+                        put("settings", JSONObject(repository.getSettingsJsonString()))
+                    }
+                    sendResponse(requestId, payload)
+                }
+
+                is CraftOutcome.NoRecipeOffline -> {
+                    haptics.error()
+                    val pm = JSONObject(repository.getProfileAndMedalsJson())
+                    val payload = JSONObject().apply {
+                        put("status", "no_recipe")
+                        put("hasApiKey", outcome.hasApiKey)
+                        put("isOnline", outcome.isOnline)
+                        put("reason", outcome.reason)
+                        put("newlyReadyMedals", medalsToJsonArray(outcome.newlyReadyMedals))
+                        put("profile", pm.getJSONObject("profile"))
+                        put("medals", pm.getJSONArray("medals"))
+                        put("settings", JSONObject(repository.getSettingsJsonString()))
+                    }
+                    sendResponse(requestId, payload)
+                }
+
+                is CraftOutcome.Error -> {
+                    haptics.error()
+                    sendResponse(
+                        requestId,
+                        JSONObject()
+                            .put("status", "error")
+                            .put("message", outcome.message)
+                    )
+                }
+            }
+        } catch (e: Exception) {
+            haptics.error()
+            sendError(requestId, e.message ?: "Crafting error.")
+        }
+    }
 
     @JavascriptInterface
     fun getHint(requestId: String) {
@@ -208,8 +238,6 @@ class GameJsBridge(
             }
         }
     }
-
-    // ---------- Workspace Auto-Save & Sweep ----------
 
     @JavascriptInterface
     fun saveWorkspace(itemsJson: String) {
@@ -237,8 +265,6 @@ class GameJsBridge(
             }
         }
     }
-
-    // ---------- Profile & Medals ----------
 
     @JavascriptInterface
     fun lockNickname(requestId: String, rawName: String) {
@@ -346,8 +372,6 @@ class GameJsBridge(
         }
     }
 
-    // ---------- Settings & BYOK ----------
-
     @JavascriptInterface
     fun updateSetting(requestId: String, key: String, value: String) {
         scope.launch(Dispatchers.IO) {
@@ -440,8 +464,6 @@ class GameJsBridge(
         }
     }
 
-    // ---------- Data Management, Backup & Share ----------
-
     @JavascriptInterface
     fun clearAiCache(requestId: String) {
         scope.launch(Dispatchers.IO) {
@@ -498,8 +520,6 @@ class GameJsBridge(
     fun triggerHaptic(type: String) {
         haptics.triggerByName(type)
     }
-
-    // ---------- In-App Updates (Delegates to Phase 6) ----------
 
     @JavascriptInterface
     fun checkForUpdates(requestId: String) {
@@ -584,8 +604,6 @@ class GameJsBridge(
     fun getPermissionStatus(requestId: String) {
         sendResponse(requestId, host.getPermissionStatusJson())
     }
-
-    // ---------- Event Dispatch Helpers ----------
 
     fun pushEvent(eventName: String, payload: JSONObject) {
         val quotedName = JSONObject.quote(eventName)

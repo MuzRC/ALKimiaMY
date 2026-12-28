@@ -30,11 +30,6 @@ import java.io.InputStreamReader
 import java.nio.charset.StandardCharsets
 import java.util.Locale
 
-/**
- * Central application repository coordinating Room persistence, recipe seeding,
- * HybridCraftEngine, BYOK Keystore, Achievements, Profile, Workspace Auto-Save,
- * Offline Hints, and JSON Backup.
- */
 class GameRepository private constructor(context: Context) {
 
     private val appContext = context.applicationContext
@@ -61,8 +56,6 @@ class GameRepository private constructor(context: Context) {
     @Volatile
     private var initialized = false
 
-    // ---------- Initialization & Seeding ----------
-
     suspend fun initializeIfNeeded() = withContext(Dispatchers.IO) {
         if (initialized) return@withContext
         initMutex.withLock {
@@ -84,10 +77,10 @@ class GameRepository private constructor(context: Context) {
     private suspend fun seedStartersAndBaseRecipes() {
         val now = System.currentTimeMillis()
         val starters = listOf(
-            ElementEntity("water", "Water", "water", "\uD83D\uDCA7", "water", "starter", 0, true, false, now, null, 0),
-            ElementEntity("fire", "Fire", "fire", "\uD83D\uDD25", "fire", "starter", 0, true, false, now + 1, null, 0),
-            ElementEntity("wind", "Wind", "wind", "\uD83D\uDCA8", "wind", "starter", 0, true, false, now + 2, null, 0),
-            ElementEntity("earth", "Earth", "earth", "\uD83C\uDF0D", "earth", "starter", 0, true, false, now + 3, null, 0)
+            ElementEntity("water", "Water", "water", "\uD83D\uDCA7", "water", "starter", 0, true, false, now, null, 0, false),
+            ElementEntity("fire", "Fire", "fire", "\uD83D\uDD25", "fire", "starter", 0, true, false, now + 1, null, 0, false),
+            ElementEntity("wind", "Wind", "wind", "\uD83D\uDCA8", "wind", "starter", 0, true, false, now + 2, null, 0, false),
+            ElementEntity("earth", "Earth", "earth", "\uD83C\uDF0D", "earth", "starter", 0, true, false, now + 3, null, 0, false)
         )
 
         val assetJson = readAssetTextOrNull(BASE_RECIPES_ASSET)
@@ -98,6 +91,7 @@ class GameRepository private constructor(context: Context) {
                 val root = JSONObject(assetJson)
                 val elementsArr = root.optJSONArray("elements") ?: JSONArray()
                 val baseElements = ArrayList<ElementEntity>(elementsArr.length())
+                val secretElementIds = ArrayList<String>()
 
                 for (i in 0 until elementsArr.length()) {
                     val obj = elementsArr.optJSONObject(i) ?: continue
@@ -108,6 +102,8 @@ class GameRepository private constructor(context: Context) {
                     val emoji = TextNormalizer.sanitizeEmojiForAndroid8(obj.optString("emoji", ""), category)
                     val normKey = TextNormalizer.normalizeKey(cleanName)
                     val isStarter = id in setOf("water", "fire", "wind", "earth")
+                    val isSecret = obj.optBoolean("secret", false)
+                    if (isSecret) secretElementIds.add(id)
 
                     baseElements.add(
                         ElementEntity(
@@ -122,39 +118,70 @@ class GameRepository private constructor(context: Context) {
                             isFirstDiscovery = false,
                             discoveredAt = if (isStarter) now else 0L,
                             firstRecipePairKey = null,
-                            useCount = 0
+                            useCount = 0,
+                            isSecret = isSecret
                         )
                     )
                 }
                 if (baseElements.isNotEmpty()) {
                     dao.insertElementsIgnore(baseElements)
                 }
+                for (sid in secretElementIds) {
+                    dao.markElementAsSecret(sid)
+                }
 
                 val recipesArr = root.optJSONArray("recipes") ?: JSONArray()
                 val baseRecipes = ArrayList<RecipeEntity>(recipesArr.length())
+                val secretPairKeys = ArrayList<String>()
+
                 for (i in 0 until recipesArr.length()) {
                     val obj = recipesArr.optJSONObject(i) ?: continue
-                    val a = obj.optString("a", "").trim().lowercase(Locale.US)
-                    val b = obj.optString("b", "").trim().lowercase(Locale.US)
                     val result = obj.optString("result", "").trim().lowercase(Locale.US)
-                    if (a.isEmpty() || b.isEmpty() || result.isEmpty()) continue
+                    if (result.isEmpty()) continue
 
-                    val (sortedA, sortedB) = TextNormalizer.sortedPair(a, b)
-                    val pairKey = TextNormalizer.canonicalPairKey(sortedA, sortedB)
+                    val ids = ArrayList<String>()
+                    val ingArr = obj.optJSONArray("ingredients")
+                    if (ingArr != null && ingArr.length() >= 2) {
+                        for (j in 0 until ingArr.length()) {
+                            val token = ingArr.optString(j, "").trim().lowercase(Locale.US)
+                            if (token.isNotEmpty()) ids.add(token)
+                        }
+                    } else {
+                        val a = obj.optString("a", "").trim().lowercase(Locale.US)
+                        val b = obj.optString("b", "").trim().lowercase(Locale.US)
+                        if (a.isNotEmpty() && b.isNotEmpty()) {
+                            ids.add(a)
+                            ids.add(b)
+                        }
+                    }
+
+                    val sorted = TextNormalizer.sortedIngredientIds(ids)
+                    if (sorted.size < 2 || sorted.size > 6) continue
+
+                    val comboKey = TextNormalizer.canonicalComboKey(sorted)
+                    val isSecret = obj.optBoolean("secret", false)
+                    if (isSecret) secretPairKeys.add(comboKey)
+
                     baseRecipes.add(
                         RecipeEntity(
-                            pairKey = pairKey,
-                            elementAId = sortedA,
-                            elementBId = sortedB,
+                            pairKey = comboKey,
+                            elementAId = sorted[0],
+                            elementBId = sorted[1],
                             resultElementId = result,
                             source = "base",
                             discoveredByPlayer = false,
-                            createdAt = 0L
+                            createdAt = 0L,
+                            ingredientIds = TextNormalizer.encodeIngredientIds(sorted),
+                            ingredientCount = sorted.size,
+                            isSecret = isSecret
                         )
                     )
                 }
                 if (baseRecipes.isNotEmpty()) {
                     dao.insertRecipesIgnore(baseRecipes)
+                }
+                for (spk in secretPairKeys) {
+                    dao.markRecipeAsSecret(spk)
                 }
             }
         }
@@ -170,51 +197,112 @@ class GameRepository private constructor(context: Context) {
         }
     }
 
-    // ---------- Core Crafting ----------
-
     suspend fun craft(idA: String, idB: String): CraftOutcome = withContext(Dispatchers.IO) {
         initializeIfNeeded()
         craftEngine.craft(idA, idB)
     }
 
-    // ---------- Offline Hints ----------
+    suspend fun craftMany(ids: List<String>): CraftOutcome = withContext(Dispatchers.IO) {
+        initializeIfNeeded()
+        craftEngine.craftMany(ids)
+    }
 
     suspend fun getOfflineHintJson(): String = withContext(Dispatchers.IO) {
         initializeIfNeeded()
-        val candidates = dao.getCraftableUndiscoveredBaseRecipes()
+        val discoveredSet = dao.getDiscoveredElementIds().toHashSet()
+        val candidates = dao.getUndiscoveredNonSecretBaseRecipes().filter { r ->
+            val ing = TextNormalizer.decodeIngredientIds(r.ingredientIds, r.elementAId, r.elementBId)
+            ing.all { discoveredSet.contains(it) }
+        }
+
         if (candidates.isEmpty()) {
             return@withContext JSONObject().apply {
                 put("available", false)
-                put("message", "You have discovered every craftable classic recipe currently available!")
+                put("message", "You discovered every craftable classic recipe right now! Check Secrets in Collection for mythic riddles.")
             }.toString()
         }
 
-        val picked = candidates.random()
-        val elA = dao.getElementById(picked.elementAId)
-        val elB = dao.getElementById(picked.elementBId)
+        val picked = candidates.take(25).random()
+        val ingIds = TextNormalizer.decodeIngredientIds(picked.ingredientIds, picked.elementAId, picked.elementBId)
+        val elA = dao.getElementById(ingIds.first())
+        val elB = if (ingIds.size >= 2) dao.getElementById(ingIds[1]) else null
         val res = dao.getElementById(picked.resultElementId)
 
         val message = when {
+            ingIds.size >= 3 && elA != null -> {
+                "Hex Combo (${ingIds.size} slots): include ${elA.emoji} ${elA.name}" +
+                    (if (elB != null) " and ${elB.emoji} ${elB.name}" else "") +
+                    " in the ring!"
+            }
             elA != null && elB != null && elA.id == elB.id ->
-                "Try combining ${elA.emoji} ${elA.name} with itself!"
+                "Try mixing ${elA.emoji} ${elA.name} with itself!"
             elA != null && elB != null -> {
                 val catLabel = elB.category.replaceFirstChar { it.titlecase(Locale.US) }
                 "Try mixing ${elA.emoji} ${elA.name} with a $catLabel element."
             }
-            else -> "Experiment by combining two elements from different categories."
+            else -> "Experiment by filling 2 to 6 slots in the Hex Forge."
         }
 
         JSONObject().apply {
             put("available", true)
+            put("ingredientCount", ingIds.size)
             put("hintElementId", elA?.id ?: "")
             put("hintElementName", elA?.name ?: "")
-            put("partnerCategory", elB?.category ?: "misc")
             put("resultCategory", res?.category ?: "misc")
             put("message", message)
         }.toString()
     }
 
-    // ---------- Collection Recipes ----------
+    suspend fun getSecretGrimoireJson(): String = withContext(Dispatchers.IO) {
+        initializeIfNeeded()
+        val secretElements = dao.getSecretElements().associateBy { it.id }
+        val secretRecipes = dao.getAllSecretRecipes()
+        val arr = JSONArray()
+        var discoveredCount = 0
+
+        for (r in secretRecipes) {
+            val el = secretElements[r.resultElementId] ?: dao.getElementById(r.resultElementId) ?: continue
+            val isFound = el.discovered
+            if (isFound) discoveredCount++
+
+            val ingIds = TextNormalizer.decodeIngredientIds(r.ingredientIds, r.elementAId, r.elementBId)
+            val obj = JSONObject().apply {
+                put("id", el.id)
+                put("discovered", isFound)
+                put("ingredientCount", ingIds.size)
+                put("category", el.category)
+                put("clue", SECRET_CLUES[el.id] ?: "A forgotten 5–6 element ritual hidden in the forge.")
+                if (isFound) {
+                    put("name", el.name)
+                    put("emoji", el.emoji)
+                    put("tier", el.tier)
+                    put("ingredients", JSONArray().apply {
+                        for (iid in ingIds) {
+                            val ie = dao.getElementById(iid)
+                            if (ie != null) {
+                                put(JSONObject().apply {
+                                    put("id", ie.id)
+                                    put("name", ie.name)
+                                    put("emoji", ie.emoji)
+                                })
+                            }
+                        }
+                    })
+                } else {
+                    put("name", "???")
+                    put("emoji", "\u2753")
+                    put("ingredients", JSONArray())
+                }
+            }
+            arr.put(obj)
+        }
+
+        JSONObject().apply {
+            put("discoveredCount", discoveredCount)
+            put("totalCount", arr.length())
+            put("secrets", arr)
+        }.toString()
+    }
 
     suspend fun getElementRecipesJson(elementId: String): String = withContext(Dispatchers.IO) {
         initializeIfNeeded()
@@ -224,18 +312,33 @@ class GameRepository private constructor(context: Context) {
         val recipes = dao.getDiscoveredRecipesForElement(elementId)
         val arr = JSONArray()
         for (r in recipes) {
-            val a = dao.getElementById(r.elementAId)
-            val b = dao.getElementById(r.elementBId)
-            if (a != null && b != null) {
+            val ingIds = TextNormalizer.decodeIngredientIds(r.ingredientIds, r.elementAId, r.elementBId)
+            val ingJson = JSONArray()
+            for (iid in ingIds) {
+                val ie = dao.getElementById(iid)
+                if (ie != null) {
+                    ingJson.put(JSONObject().apply {
+                        put("id", ie.id)
+                        put("name", ie.name)
+                        put("emoji", ie.emoji)
+                    })
+                }
+            }
+            if (ingJson.length() >= 2) {
+                val a = dao.getElementById(ingIds[0])
+                val b = dao.getElementById(ingIds[1])
                 arr.put(JSONObject().apply {
                     put("pairKey", r.pairKey)
-                    put("aId", a.id)
-                    put("aName", a.name)
-                    put("aEmoji", a.emoji)
-                    put("bId", b.id)
-                    put("bName", b.name)
-                    put("bEmoji", b.emoji)
+                    put("ingredients", ingJson)
+                    put("ingredientCount", ingJson.length())
+                    put("aId", a?.id ?: ingIds[0])
+                    put("aName", a?.name ?: ingIds[0])
+                    put("aEmoji", a?.emoji ?: "")
+                    put("bId", b?.id ?: ingIds[1])
+                    put("bName", b?.name ?: ingIds[1])
+                    put("bEmoji", b?.emoji ?: "")
                     put("source", r.source)
+                    put("isSecret", r.isSecret)
                 })
             }
         }
@@ -246,8 +349,6 @@ class GameRepository private constructor(context: Context) {
             put("recipes", arr)
         }.toString()
     }
-
-    // ---------- Workspace Auto-Save ----------
 
     suspend fun saveWorkspaceFromJson(itemsJson: String) = withContext(Dispatchers.IO) {
         initializeIfNeeded()
@@ -288,8 +389,6 @@ class GameRepository private constructor(context: Context) {
         achievementManager.recalculateAll(updated)
     }
 
-    // ---------- Profile & Medals ----------
-
     suspend fun lockPlayerNickname(rawName: String): Pair<Boolean, String> = withContext(Dispatchers.IO) {
         initializeIfNeeded()
         val current = dao.getProfile() ?: PlayerProfileEntity(startedAt = System.currentTimeMillis())
@@ -329,8 +428,6 @@ class GameRepository private constructor(context: Context) {
         initializeIfNeeded()
         achievementManager.claimAll()
     }
-
-    // ---------- Settings & BYOK ----------
 
     fun getTheme(): String = prefs.getString(PREF_THEME, "light") ?: "light"
     fun setTheme(value: String) {
@@ -380,8 +477,6 @@ class GameRepository private constructor(context: Context) {
         }
         return geminiClient.testApiKey(keyToTest, modelToTest)
     }
-
-    // ---------- Data Management & Backup ----------
 
     suspend fun clearAiCache(): Int = withContext(Dispatchers.IO) {
         initializeIfNeeded()
@@ -442,8 +537,6 @@ class GameRepository private constructor(context: Context) {
         }
     }
 
-    // ---------- JSON Snapshots for WebView UI ----------
-
     suspend fun getBootstrapStateJson(): String = withContext(Dispatchers.IO) {
         initializeIfNeeded()
         val elements = dao.getDiscoveredElements()
@@ -466,6 +559,7 @@ class GameRepository private constructor(context: Context) {
             })
             put("profile", buildProfileJson())
             put("medals", buildMedalsJson())
+            put("secrets", JSONObject(getSecretGrimoireJson()))
             put("settings", buildSettingsJson())
         }.toString()
     }
@@ -475,6 +569,7 @@ class GameRepository private constructor(context: Context) {
         JSONObject().apply {
             put("profile", buildProfileJson())
             put("medals", buildMedalsJson())
+            put("secrets", JSONObject(getSecretGrimoireJson()))
         }.toString()
     }
 
@@ -486,6 +581,8 @@ class GameRepository private constructor(context: Context) {
         val discoveredBase = dao.countDiscoveredBaseElements()
         val totalBase = dao.countTotalBaseElements()
         val discoveredAi = dao.countDiscoveredAiElements()
+        val discoveredSecrets = dao.countDiscoveredSecretElements()
+        val totalSecrets = dao.countTotalSecretElements()
         val maxTier = dao.getMaxDiscoveredTier()
         val mostUsed = dao.getMostUsedElement()
         val totalClaimedTiers = dao.getTotalClaimedTiers()
@@ -517,6 +614,9 @@ class GameRepository private constructor(context: Context) {
                 put("totalBase", totalBase)
                 put("basePercent", basePercent)
                 put("discoveredAi", discoveredAi)
+                put("discoveredSecrets", discoveredSecrets)
+                put("totalSecrets", totalSecrets)
+                put("multiMixCrafts", profile.multiMixCrafts)
                 put("totalCrafts", profile.totalCrafts)
                 put("successfulCrafts", profile.successfulCrafts)
                 put("failedCrafts", profile.failedCrafts)
@@ -621,6 +721,7 @@ class GameRepository private constructor(context: Context) {
         put("source", el.source)
         put("tier", el.tier)
         put("isFirstDiscovery", el.isFirstDiscovery)
+        put("isSecret", el.isSecret)
         put("discoveredAt", el.discoveredAt)
         put("useCount", el.useCount)
     }
@@ -635,6 +736,15 @@ class GameRepository private constructor(context: Context) {
         private const val PREF_HAPTICS = "haptics_enabled"
         private const val PREF_ENGINE_MODE = "engine_mode"
         private const val PREF_ONBOARDING_DONE = "onboarding_done"
+
+        private val SECRET_CLUES: Map<String, String> = mapOf(
+            "philosophers_stone" to "An alchemist's magnum opus forged from arcane craft, precious metal, hardest gem, clear prism, and flame.",
+            "elixir_of_life" to "Brewed immortality: a mystical brew touched by vitality, golden nectar, day's star, and night's orb.",
+            "excalibur" to "The royal blade drawn from still water, bound in forged metal, enchantment, and sovereignty.",
+            "atlantis" to "A sunken metropolis on an island of deep waters, crowned by a gleaming sanctuary and luminous stone.",
+            "big_bang" to "Cosmic genesis: the entire cosmos collapsing into radiance, raw force, dying star, void, and ticking eternity.",
+            "world_tree" to "The sacred axis linking realm and root: an ancient giant fed by soil, rain, sunlight, vitality, and spellcraft."
+        )
 
         @Volatile
         private var instance: GameRepository? = null

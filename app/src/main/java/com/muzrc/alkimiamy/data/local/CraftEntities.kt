@@ -24,7 +24,8 @@ data class ElementEntity(
     val isFirstDiscovery: Boolean = false,
     val discoveredAt: Long = 0L,
     val firstRecipePairKey: String? = null,
-    val useCount: Int = 0
+    val useCount: Int = 0,
+    val isSecret: Boolean = false
 )
 
 @Entity(
@@ -35,13 +36,16 @@ data class ElementEntity(
     ]
 )
 data class RecipeEntity(
-    @PrimaryKey val pairKey: String, // canonical sorted: min(a,b) + "::" + max(a,b)
+    @PrimaryKey val pairKey: String, // canonical sorted key: id1::id2[::id3..id6]
     val elementAId: String,
     val elementBId: String,
     val resultElementId: String,
     val source: String, // "base" | "ai"
     val discoveredByPlayer: Boolean = false,
-    val createdAt: Long = 0L
+    val createdAt: Long = 0L,
+    val ingredientIds: String = "", // comma-separated sorted canonical IDs (2..6)
+    val ingredientCount: Int = 2,
+    val isSecret: Boolean = false
 )
 
 @Entity(tableName = "player_profile")
@@ -55,6 +59,7 @@ data class PlayerProfileEntity(
     val successfulCrafts: Int = 0,
     val failedCrafts: Int = 0,
     val sameElementCrafts: Int = 0,
+    val multiMixCrafts: Int = 0,
     val sweepCount: Int = 0,
     val offlineDiscoveryStreak: Int = 0,
     val maxOfflineDiscoveryStreak: Int = 0,
