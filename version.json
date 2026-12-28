@@ -1,6 +1,6 @@
 {
-  "latestVersion": "1.0.5",
-  "versionCode": 5,
-  "releaseNotes": "feat(v1.1): tambah Hex Forge 6-slot, 6 resipi rahsia, medal khas dan baiki timeout BYOK",
-  "downloadUrl": "https://github.com/MuzRC/ALKimiaMY/releases/download/v1.0.5/ALKimiaMY-v1.0.5-signed.apk"
+  "latestVersion": "1.0.7",
+  "versionCode": 7,
+  "releaseNotes": "feat(v1.1.1): dropdown model Gemini, kaunter 306/492, posisi hint/toast dan diagnostik BYOK",
+  "downloadUrl": "https://github.com/MuzRC/ALKimiaMY/releases/download/v1.0.7/ALKimiaMY-v1.0.7-signed.apk"
 }
