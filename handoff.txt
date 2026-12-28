@@ -102,8 +102,8 @@ PANDUAN HANDOFF AI - PROJEK ALKimiaMY
 .
 ├── .github
 │   └── workflows
-│       └── build-apk.yml                        [SUDAH DIJANA - Fasa 6]
-├── handoff.txt                                  [SUDAH DIJANA - Fasa 6]
+│       └── build-apk.yml                        [SUDAH DIJANA - Hotfix CI]
+├── handoff.txt                                  [SUDAH DIJANA - Hotfix CI]
 ├── README.md                                    [SUDAH DIJANA - Fasa 6]
 ├── version.json                                 [AUTO-DIJANA CI]
 ├── build.gradle.kts                             [SUDAH DIJANA - Fasa 1]
@@ -204,10 +204,11 @@ REKOD SENARAI KERJA (WAJIB DIKEMASKINI)
   * app/src/main/AndroidManifest.xml (dikemaskini): Mendaftarkan ApkDownloadService (foregroundServiceType=dataSync) dan androidx.core.content.FileProvider.
   * .github/workflows/build-apk.yml (versi akhir BYOK): Membuang suntikan GEMINI_API_KEY, mengekalkan 4 secret tandatangan, formula versi 1.(commit/100).(commit%100), pembersihan keystore automatik, auto-release GitHub & auto-push version.json.
   * README.md & handoff.txt dikemaskini penuh dengan semakan rentas-fasa menyeluruh (Fasa 1 hingga Fasa 6).
+- Hotfix CI Step 9 (ALKimiaMY-fix-workflow.zip): Membaiki ralat `error: cannot pull with rebase: You have unstaged changes` (exit code 128) dalam .github/workflows/build-apk.yml selepas suntingan versi sementara Step 4 pada app/build.gradle.kts. Menambah `git checkout -- app/build.gradle.kts` dan bendera `--autostash` pada `git pull --rebase` sebelum push version.json (binaan APK v1.0.2 & GitHub Release sendiri sudah berjaya di Langkah 1-8).
 
 ### 2. SEDANG DILAKSANAKAN
-- Pengguna mengekstrak kesemua 6 fail zip (ALKimiaMY-phase1.zip hingga ALKimiaMY-phase6.zip) mengikut urutan dalam Termux dan melaksanakan push sekali jalan ke branch main MuzRC/ALKimiaMY untuk mencetuskan binaan APK pertama di GitHub Actions.
+- Push pembetulan .github/workflows/build-apk.yml dan handoff.txt ke branch main MuzRC/ALKImiaMY untuk mengesahkan Langkah 9 (auto-kemaskini version.json) dan Langkah 10 (upload artifact) berjalan hijau penuh.
 
 ### 3. DALAM PERANCANGAN
-- Menyemak log kompilasi binaan pertama GitHub Actions dan mengesahkan APK bertandatangan (ALKimiaMY-vX.Y.Z-signed.apk) serta version.json berjaya diterbitkan.
+- Mengesahkan workflow GitHub Actions seterusnya lulus penuh (Langkah 1-10) dan fail version.json berjaya dikemaskini di repositori.
 - Ujian pemasangan & prestasi menyeluruh pada telefon Realme 9i dan tablet Android 8 (drag-drop, Mod Hibrid BYOK, fallback 2D/WebGL 1, audio SFX, Profile/Medals, Backup SAF, dan semak kemas kini dalam app).
