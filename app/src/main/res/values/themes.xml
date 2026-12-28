@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ALKimiaMY" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/brand_primary</item>
+        <item name="colorAccent">@color/accent_cyan</item>
+        <item name="android:windowBackground">@color/lab_bg</item>
+        <item name="android:statusBarColor">@color/lab_bg</item>
+        <item name="android:navigationBarColor">@color/lab_surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

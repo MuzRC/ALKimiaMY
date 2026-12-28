@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Clean Lab (Light) -->
+    <color name="lab_bg">#F6F8FB</color>
+    <color name="lab_surface">#FFFFFF</color>
+    <color name="lab_text">#111827</color>
+
+    <!-- Cosmic Night (Dark) -->
+    <color name="cosmic_bg">#0B1020</color>
+    <color name="cosmic_surface">#161E31</color>
+    <color name="cosmic_text">#F1F5F9</color>
+
+    <!-- Brand Accents -->
+    <color name="accent_cyan">#22D3EE</color>
+    <color name="accent_gold">#FBBF24</color>
+    <color name="brand_primary">#2563EB</color>
+    <color name="status_online">#10B981</color>
+    <color name="status_offline">#64748B</color>
+</resources>

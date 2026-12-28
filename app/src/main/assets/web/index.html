@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ALKimiaMY</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="theme-light text-normal">
+  <div id="appShell" class="app-shell">
+    <!-- TOP BAR -->
+    <header id="topBar" class="top-bar">
+      <div class="top-bar-left">
+        <button id="btnProfile" class="avatar-btn frame-clean" type="button" aria-label="Open Profile and Medals">
+          <span id="topAvatarEmoji" class="avatar-emoji">⚗️</span>
+          <span id="topMedalDot" class="notif-dot hidden" aria-hidden="true"></span>
+        </button>
+        <div class="brand-meta">
+          <div class="brand-title-row">
+            <span class="brand-name">ALKimiaMY</span>
+            <span class="brand-sep">·</span>
+            <span id="topFoundCount" class="found-count">4 found</span>
+          </div>
+          <div id="topRankSubtitle" class="brand-sub">Novice</div>
+        </div>
+      </div>
+
+      <button id="btnEnginePill" class="engine-pill offline" type="button" aria-label="Toggle Hybrid AI or Offline mode">
+        <span class="pill-dot"></span>
+        <span id="enginePillText" class="pill-text">Offline</span>
+      </button>
+    </header>
+
+    <!-- MAIN PLAY AREA (Portrait: stacked; Tablet Landscape: 2 columns) -->
+    <main id="playArea" class="play-area">
+      <!-- HYBRID 3D WORKBENCH -->
+      <section id="workbenchSection" class="workbench-section" aria-label="Crafting Workbench">
+        <canvas id="bgCanvas" class="bg-canvas"></canvas>
+        <div id="workbenchCards" class="workbench-cards"></div>
+
+        <!-- FIRST-TIME ONBOARDING CUE -->
+        <div id="onboardingHint" class="onboarding-hint hidden" aria-live="polite">
+          <div class="onboarding-card">
+            <div class="onboarding-visual">
+              <span class="ob-chip">💧 Water</span>
+              <span class="ob-arrow">➜</span>
+              <span class="ob-chip">🔥 Fire</span>
+            </div>
+            <p class="onboarding-text">Drag elements onto the canvas and drop one onto another to craft.</p>
+          </div>
+        </div>
+
+        <!-- HINT BANNER -->
+        <div id="hintBanner" class="hint-banner hidden" role="status">
+          <span class="hint-icon">💡</span>
+          <span id="hintBannerText" class="hint-text"></span>
+          <button id="btnCloseHint" class="hint-close" type="button" aria-label="Dismiss hint">✕</button>
+        </div>
+
+        <!-- FLOATING WORKBENCH TOOLBARS (Left: Menu + Collection | Right: Hint, Auto-Tidy, Sweep, Sound) -->
+        <div class="floating-toolbar floating-left">
+          <button id="btnMenu" class="tool-btn" type="button" aria-label="Settings and Menu" title="Settings">
+            <span id="iconMenu" class="tool-svg"></span>
+          </button>
+          <button id="btnCollection" class="tool-btn" type="button" aria-label="Collection Encyclopedia" title="Collection">
+            <span id="iconCollection" class="tool-svg"></span>
+          </button>
+        </div>
+
+        <div class="floating-toolbar floating-right">
+          <button id="btnHint" class="tool-btn" type="button" aria-label="Get Offline Hint" title="Hint">
+            <span id="iconHint" class="tool-svg"></span>
+          </button>
+          <button id="btnAutoTidy" class="tool-btn" type="button" aria-label="Auto Tidy Cards" title="Auto-Tidy">
+            <span id="iconTidy" class="tool-svg"></span>
+          </button>
+          <button id="btnSweep" class="tool-btn" type="button" aria-label="Clear Workbench" title="Sweep Workbench">
+            <span id="iconSweep" class="tool-svg"></span>
+          </button>
+          <button id="btnSound" class="tool-btn" type="button" aria-label="Toggle Sound" title="Sound">
+            <span id="iconSound" class="tool-svg"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- BOTTOM / SIDE ELEMENT DRAWER -->
+      <aside id="drawerSection" class="drawer-section" aria-label="Discovered Elements">
+        <div id="drawerHandle" class="drawer-handle" title="Drag to resize drawer">
+          <span class="handle-bar"></span>
+        </div>
+
+        <div class="drawer-controls">
+          <button id="btnFilterFirst" class="ctrl-btn icon-only" type="button" aria-label="Filter First Discoveries" title="First Discoveries">
+            ✨
+          </button>
+          <button id="btnSortCycle" class="ctrl-btn sort-btn" type="button" aria-label="Cycle Sort Mode">
+            <span id="sortModeLabel">Time</span>
+          </button>
+          <button id="btnSortDir" class="ctrl-btn icon-only" type="button" aria-label="Toggle Sort Direction" title="Sort Order">
+            ↓
+          </button>
+          <div class="search-wrap">
+            <input id="drawerSearch" class="search-input" type="search" placeholder="Search..." autocomplete="off" spellcheck="false">
+            <button id="btnClearSearch" class="search-clear hidden" type="button" aria-label="Clear search">✕</button>
+          </div>
+          <button id="btnTrash" class="ctrl-btn trash-btn icon-only" type="button" aria-label="Drop card here to remove" title="Trash">
+            <span id="iconTrash" class="tool-svg"></span>
+          </button>
+        </div>
+
+        <div id="drawerList" class="drawer-list" role="list"></div>
+      </aside>
+    </main>
+
+    <!-- DRAG GHOST LAYER -->
+    <div id="dragLayer" class="drag-layer" aria-hidden="true"></div>
+
+    <!-- TOAST STACK -->
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL 1: PROFILE & MEDALS (2-TAB PANEL)                             -->
+  <!-- =================================================================== -->
+  <div id="profileModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Profile and Medals">
+    <div class="modal-sheet modal-wide">
+      <div class="modal-header">
+        <div class="modal-tabs" role="tablist">
+          <button id="tabBtnProfile" class="tab-btn active" type="button" role="tab" aria-selected="true">Profile</button>
+          <button id="tabBtnMedals" class="tab-btn" type="button" role="tab" aria-selected="false">
+            Medals
+            <span id="tabMedalsDot" class="tab-badge hidden">0</span>
+          </button>
+        </div>
+        <button class="modal-close" type="button" data-close-modal="profileModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- TAB A: PROFILE -->
+        <div id="tabPaneProfile" class="tab-pane">
+          <div class="profile-hero">
+            <div id="profileAvatarRing" class="profile-avatar-ring frame-clean">
+              <span id="profileAvatarEmoji" class="profile-avatar-emoji">⚗️</span>
+            </div>
+            <div class="profile-identity">
+              <div id="profileNameDisplayRow" class="profile-name-row">
+                <h2 id="profileNickname" class="profile-nickname">Alchemist</h2>
+                <span id="profileLockTag" class="lock-tag hidden">🔒 Locked</span>
+              </div>
+              <div id="profileNameEditRow" class="profile-name-edit hidden">
+                <input id="inputNickname" class="text-input" type="text" maxlength="18" placeholder="Set nickname (once)">
+                <button id="btnSaveNickname" class="primary-btn compact-btn" type="button">Lock Name</button>
+              </div>
+              <div class="rank-line">
+                <span id="profileRankTitle" class="rank-badge">Novice</span>
+                <span id="profileRankProgressText" class="rank-meta">4 / 50</span>
+              </div>
+              <div class="progress-track">
+                <div id="profileRankBar" class="progress-fill" style="width: 8%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-head">
+              <h3 class="section-title">Medal Showcase</h3>
+              <button id="btnShareLabCard" class="secondary-btn compact-btn" type="button">Share Lab Card</button>
+            </div>
+            <div id="profileShowcaseRack" class="showcase-rack"></div>
+          </div>
+
+          <div class="section-card">
+            <h3 class="section-title">Lab Statistics</h3>
+            <div id="profileStatsGrid" class="stats-grid"></div>
+          </div>
+
+          <div class="section-card">
+            <h3 class="section-title">Choose Avatar</h3>
+            <div id="avatarPickerGrid" class="avatar-grid"></div>
+          </div>
+
+          <div class="section-card">
+            <h3 class="section-title">Avatar Frame</h3>
+            <p class="section-note">Unlock frames by claiming medal tiers in the Medals tab.</p>
+            <div id="framePickerGrid" class="frame-grid"></div>
+          </div>
+        </div>
+
+        <!-- TAB B: MEDALS -->
+        <div id="tabPaneMedals" class="tab-pane hidden">
+          <div class="medals-top-bar">
+            <div class="medals-summary">
+              <span id="medalsSummaryText" class="medals-summary-text">0 / 90 tiers claimed</span>
+            </div>
+            <button id="btnClaimAll" class="claim-all-btn hidden" type="button">Claim All</button>
+          </div>
+
+          <div id="medalFilters" class="pill-filter-row">
+            <button class="filter-pill active" type="button" data-medal-filter="all">All</button>
+            <button class="filter-pill" type="button" data-medal-filter="ready">Ready</button>
+            <button class="filter-pill" type="button" data-medal-filter="discovery">Discovery</button>
+            <button class="filter-pill" type="button" data-medal-filter="mastery">Mastery</button>
+            <button class="filter-pill" type="button" data-medal-filter="secret">Secret</button>
+          </div>
+
+          <div id="medalsGrid" class="medals-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL 2: COLLECTION ENCYCLOPEDIA (SEPARATE PANEL)                   -->
+  <!-- =================================================================== -->
+  <div id="collectionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Collection Encyclopedia">
+    <div class="modal-sheet modal-wide">
+      <div class="modal-header">
+        <h2 class="modal-title">Collection</h2>
+        <button class="modal-close" type="button" data-close-modal="collectionModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="collectionSummaryBar" class="collection-summary"></div>
+
+        <div class="collection-toolbar">
+          <div class="search-wrap full-width">
+            <input id="collectionSearch" class="search-input" type="search" placeholder="Search discovered elements..." autocomplete="off" spellcheck="false">
+          </div>
+          <div id="collectionFilters" class="pill-filter-row">
+            <button class="filter-pill active" type="button" data-col-filter="all">All</button>
+            <button class="filter-pill" type="button" data-col-filter="base">Classic</button>
+            <button class="filter-pill" type="button" data-col-filter="ai">AI Forged</button>
+            <button class="filter-pill" type="button" data-col-filter="first">First Discovery</button>
+          </div>
+        </div>
+
+        <div id="collectionDetailBox" class="collection-detail hidden"></div>
+        <div id="collectionGrid" class="collection-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL 3: SETTINGS & BYOK MENU                                       -->
+  <!-- =================================================================== -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">Settings</h2>
+        <button class="modal-close" type="button" data-close-modal="settingsModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- ENGINE & BYOK -->
+        <div class="section-card">
+          <h3 class="section-title">Crafting Engine (BYOK)</h3>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-label">Engine Mode</div>
+              <div class="setting-desc">Hybrid uses offline recipes first, then Gemini AI until server limits switch to Offline.</div>
+            </div>
+            <div class="segmented" id="segEngineMode">
+              <button type="button" class="seg-btn" data-value="hybrid">Hybrid</button>
+              <button type="button" class="seg-btn" data-value="offline">Offline</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="inputApiKey">Gemini API Key (Encrypted locally)</label>
+            <div id="apiKeyStatusNote" class="field-hint">No API key saved yet.</div>
+            <input id="inputApiKey" class="text-input" type="password" placeholder="Paste your Google AI Studio API key..." autocomplete="off" spellcheck="false">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="inputModelName">Gemini Model Name</label>
+            <input id="inputModelName" class="text-input" type="text" placeholder="gemini-2.5-flash" autocomplete="off" spellcheck="false">
+          </div>
+
+          <div class="btn-row">
+            <button id="btnSaveApi" class="primary-btn" type="button">Save Key</button>
+            <button id="btnTestApi" class="secondary-btn" type="button">Test Key</button>
+            <button id="btnClearApi" class="danger-outline-btn" type="button">Clear</button>
+          </div>
+          <div id="apiTestResult" class="status-banner hidden"></div>
+        </div>
+
+        <!-- DISPLAY & GRAPHICS -->
+        <div class="section-card">
+          <h3 class="section-title">Display &amp; Performance</h3>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-label">Theme</div>
+            </div>
+            <div class="segmented" id="segTheme">
+              <button type="button" class="seg-btn" data-value="light">Clean Lab</button>
+              <button type="button" class="seg-btn" data-value="dark">Cosmic</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-label">Text Size</div>
+            </div>
+            <div class="segmented" id="segTextSize">
+              <button type="button" class="seg-btn" data-value="normal">Normal</button>
+              <button type="button" class="seg-btn" data-value="large">Large</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-label">3D Background</div>
+              <div class="setting-desc">Switch to 2D on older devices for maximum battery life.</div>
+            </div>
+            <div class="segmented" id="segGraphics">
+              <button type="button" class="seg-btn" data-value="smooth">Smooth</button>
+              <button type="button" class="seg-btn" data-value="high">High</button>
+              <button type="button" class="seg-btn" data-value="fallback2d">2D</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-label">Sound Effects (SFX)</div>
+            </div>
+            <button id="toggleSound" class="switch-btn" type="button" role="switch" aria-checked="true">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-label">Haptic Feedback</div>
+            </div>
+            <button id="toggleHaptics" class="switch-btn" type="button" role="switch" aria-checked="true">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- BACKUP & DATA -->
+        <div class="section-card">
+          <h3 class="section-title">Backup &amp; Storage</h3>
+          <p class="section-note">Backups include discoveries, recipes, profile, medals, and workspace. Your API key is never exported.</p>
+          <div class="btn-row">
+            <button id="btnExportBackup" class="secondary-btn" type="button">Export JSON</button>
+            <button id="btnImportBackup" class="secondary-btn" type="button">Import JSON</button>
+          </div>
+          <div class="btn-row mt-sm">
+            <button id="btnClearAiCache" class="danger-outline-btn" type="button">Clear AI Cache</button>
+            <button id="btnResetProgress" class="danger-btn" type="button">Reset Progress</button>
+          </div>
+        </div>
+
+        <!-- UPDATES & PERMISSIONS -->
+        <div class="section-card">
+          <div class="section-head">
+            <h3 class="section-title">App Updates</h3>
+            <span id="settingsVersionBadge" class="version-badge">v1.0.0</span>
+          </div>
+
+          <div id="updatePanelBox" class="update-box">
+            <div id="updateStatusText" class="setting-desc">Check GitHub Releases for the latest signed APK.</div>
+            <div id="updateProgressWrap" class="progress-track hidden">
+              <div id="updateProgressBar" class="progress-fill" style="width: 0%;"></div>
+            </div>
+            <div id="updateProgressLabel" class="field-hint hidden">0%</div>
+            <div class="btn-row mt-sm">
+              <button id="btnCheckUpdate" class="primary-btn" type="button">Check Updates</button>
+              <button id="btnDownloadUpdate" class="primary-btn hidden" type="button">Download &amp; Install</button>
+              <button id="btnInstallUpdate" class="primary-btn hidden" type="button">Install APK</button>
+              <button id="btnOpenUpdateBrowser" class="secondary-btn hidden" type="button">Open in Browser</button>
+            </div>
+          </div>
+
+          <div class="perm-list">
+            <div class="perm-row">
+              <span class="perm-name">Install Unknown Apps</span>
+              <button id="btnPermInstall" class="perm-btn" type="button">Check</button>
+            </div>
+            <div class="perm-row">
+              <span class="perm-name">Download Notifications</span>
+              <button id="btnPermNotif" class="perm-btn" type="button">Check</button>
+            </div>
+            <div class="perm-row">
+              <span class="perm-name">Background Download Battery</span>
+              <button id="btnPermBattery" class="perm-btn" type="button">Check</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL 4: CONFIRMATION DIALOG                                        -->
+  <!-- =================================================================== -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Confirmation">
+    <div class="modal-sheet modal-compact">
+      <div class="modal-header">
+        <h2 id="confirmTitle" class="modal-title">Confirm Action</h2>
+        <button class="modal-close" type="button" data-close-modal="confirmModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" class="confirm-message"></p>
+        <div class="btn-row mt-md">
+          <button id="btnConfirmCancel" class="secondary-btn" type="button">Cancel</button>
+          <button id="btnConfirmOk" class="primary-btn" type="button">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js & Scene3D are delivered in Phase 5; loaded gracefully if present -->
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/scene3d.js"></script>
+  <script src="js/bridge.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/sfx.js"></script>
+  <script src="js/drag-drop.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

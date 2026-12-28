@@ -1,0 +1,4397 @@
+{
+  "version": 1,
+  "elements": [
+    {
+      "id": "water",
+      "name": "Water",
+      "emoji": "💧",
+      "category": "water",
+      "tier": 0
+    },
+    {
+      "id": "fire",
+      "name": "Fire",
+      "emoji": "🔥",
+      "category": "fire",
+      "tier": 0
+    },
+    {
+      "id": "wind",
+      "name": "Wind",
+      "emoji": "💨",
+      "category": "wind",
+      "tier": 0
+    },
+    {
+      "id": "earth",
+      "name": "Earth",
+      "emoji": "🌍",
+      "category": "earth",
+      "tier": 0
+    },
+    {
+      "id": "steam",
+      "name": "Steam",
+      "emoji": "♨️",
+      "category": "water",
+      "tier": 1
+    },
+    {
+      "id": "mud",
+      "name": "Mud",
+      "emoji": "💩",
+      "category": "earth",
+      "tier": 1
+    },
+    {
+      "id": "dust",
+      "name": "Dust",
+      "emoji": "🌫️",
+      "category": "wind",
+      "tier": 1
+    },
+    {
+      "id": "lava",
+      "name": "Lava",
+      "emoji": "🌋",
+      "category": "fire",
+      "tier": 1
+    },
+    {
+      "id": "smoke",
+      "name": "Smoke",
+      "emoji": "💨",
+      "category": "wind",
+      "tier": 1
+    },
+    {
+      "id": "puddle",
+      "name": "Puddle",
+      "emoji": "💦",
+      "category": "water",
+      "tier": 1
+    },
+    {
+      "id": "energy",
+      "name": "Energy",
+      "emoji": "⚡",
+      "category": "fire",
+      "tier": 1
+    },
+    {
+      "id": "pressure",
+      "name": "Pressure",
+      "emoji": "🌬️",
+      "category": "wind",
+      "tier": 1
+    },
+    {
+      "id": "mountain",
+      "name": "Mountain",
+      "emoji": "⛰️",
+      "category": "earth",
+      "tier": 1
+    },
+    {
+      "id": "wave",
+      "name": "Wave",
+      "emoji": "🌊",
+      "category": "water",
+      "tier": 1
+    },
+    {
+      "id": "cloud",
+      "name": "Cloud",
+      "emoji": "☁️",
+      "category": "wind",
+      "tier": 2
+    },
+    {
+      "id": "rain",
+      "name": "Rain",
+      "emoji": "🌧️",
+      "category": "water",
+      "tier": 3
+    },
+    {
+      "id": "stone",
+      "name": "Stone",
+      "emoji": "🗿",
+      "category": "earth",
+      "tier": 2
+    },
+    {
+      "id": "obsidian",
+      "name": "Obsidian",
+      "emoji": "🖤",
+      "category": "earth",
+      "tier": 2
+    },
+    {
+      "id": "volcano",
+      "name": "Volcano",
+      "emoji": "🌋",
+      "category": "fire",
+      "tier": 2
+    },
+    {
+      "id": "ash",
+      "name": "Ash",
+      "emoji": "🌫️",
+      "category": "fire",
+      "tier": 2
+    },
+    {
+      "id": "lake",
+      "name": "Lake",
+      "emoji": "🏞️",
+      "category": "water",
+      "tier": 2
+    },
+    {
+      "id": "sea",
+      "name": "Sea",
+      "emoji": "🌊",
+      "category": "water",
+      "tier": 3
+    },
+    {
+      "id": "ocean",
+      "name": "Ocean",
+      "emoji": "🌊",
+      "category": "water",
+      "tier": 4
+    },
+    {
+      "id": "island",
+      "name": "Island",
+      "emoji": "🏝️",
+      "category": "earth",
+      "tier": 4
+    },
+    {
+      "id": "continent",
+      "name": "Continent",
+      "emoji": "🗺️",
+      "category": "earth",
+      "tier": 5
+    },
+    {
+      "id": "planet",
+      "name": "Planet",
+      "emoji": "🌎",
+      "category": "cosmic",
+      "tier": 6
+    },
+    {
+      "id": "sand",
+      "name": "Sand",
+      "emoji": "🏖️",
+      "category": "earth",
+      "tier": 3
+    },
+    {
+      "id": "clay",
+      "name": "Clay",
+      "emoji": "🏺",
+      "category": "earth",
+      "tier": 3
+    },
+    {
+      "id": "brick",
+      "name": "Brick",
+      "emoji": "🏗️",
+      "category": "earth",
+      "tier": 2
+    },
+    {
+      "id": "storm",
+      "name": "Storm",
+      "emoji": "⛈️",
+      "category": "wind",
+      "tier": 3
+    },
+    {
+      "id": "lightning",
+      "name": "Lightning",
+      "emoji": "⚡",
+      "category": "fire",
+      "tier": 3
+    },
+    {
+      "id": "thunder",
+      "name": "Thunder",
+      "emoji": "⛈️",
+      "category": "wind",
+      "tier": 4
+    },
+    {
+      "id": "fog",
+      "name": "Fog",
+      "emoji": "🌫️",
+      "category": "wind",
+      "tier": 3
+    },
+    {
+      "id": "mist",
+      "name": "Mist",
+      "emoji": "🌫️",
+      "category": "water",
+      "tier": 2
+    },
+    {
+      "id": "ice",
+      "name": "Ice",
+      "emoji": "❄️",
+      "category": "water",
+      "tier": 2
+    },
+    {
+      "id": "snow",
+      "name": "Snow",
+      "emoji": "❄️",
+      "category": "water",
+      "tier": 3
+    },
+    {
+      "id": "glacier",
+      "name": "Glacier",
+      "emoji": "🏔️",
+      "category": "water",
+      "tier": 3
+    },
+    {
+      "id": "hail",
+      "name": "Hail",
+      "emoji": "🌨️",
+      "category": "water",
+      "tier": 4
+    },
+    {
+      "id": "blizzard",
+      "name": "Blizzard",
+      "emoji": "🌨️",
+      "category": "wind",
+      "tier": 4
+    },
+    {
+      "id": "tornado",
+      "name": "Tornado",
+      "emoji": "🌪️",
+      "category": "wind",
+      "tier": 4
+    },
+    {
+      "id": "hurricane",
+      "name": "Hurricane",
+      "emoji": "🌀",
+      "category": "wind",
+      "tier": 5
+    },
+    {
+      "id": "tsunami",
+      "name": "Tsunami",
+      "emoji": "🌊",
+      "category": "water",
+      "tier": 3
+    },
+    {
+      "id": "flood",
+      "name": "Flood",
+      "emoji": "🌊",
+      "category": "water",
+      "tier": 4
+    },
+    {
+      "id": "earthquake",
+      "name": "Earthquake",
+      "emoji": "🌋",
+      "category": "earth",
+      "tier": 2
+    },
+    {
+      "id": "geyser",
+      "name": "Geyser",
+      "emoji": "⛲",
+      "category": "water",
+      "tier": 2
+    },
+    {
+      "id": "hot_spring",
+      "name": "Hot Spring",
+      "emoji": "♨️",
+      "category": "water",
+      "tier": 3
+    },
+    {
+      "id": "rainbow",
+      "name": "Rainbow",
+      "emoji": "🌈",
+      "category": "wind",
+      "tier": 4
+    },
+    {
+      "id": "aurora",
+      "name": "Aurora",
+      "emoji": "🌌",
+      "category": "cosmic",
+      "tier": 5
+    },
+    {
+      "id": "desert",
+      "name": "Desert",
+      "emoji": "🏜️",
+      "category": "earth",
+      "tier": 4
+    },
+    {
+      "id": "dune",
+      "name": "Dune",
+      "emoji": "🏜️",
+      "category": "earth",
+      "tier": 5
+    },
+    {
+      "id": "oasis",
+      "name": "Oasis",
+      "emoji": "🌴",
+      "category": "water",
+      "tier": 5
+    },
+    {
+      "id": "beach",
+      "name": "Beach",
+      "emoji": "🏖️",
+      "category": "earth",
+      "tier": 4
+    },
+    {
+      "id": "river",
+      "name": "River",
+      "emoji": "🏞️",
+      "category": "water",
+      "tier": 2
+    },
+    {
+      "id": "waterfall",
+      "name": "Waterfall",
+      "emoji": "💦",
+      "category": "water",
+      "tier": 3
+    },
+    {
+      "id": "valley",
+      "name": "Valley",
+      "emoji": "🏞️",
+      "category": "earth",
+      "tier": 2
+    },
+    {
+      "id": "canyon",
+      "name": "Canyon",
+      "emoji": "🏜️",
+      "category": "earth",
+      "tier": 3
+    },
+    {
+      "id": "cave",
+      "name": "Cave",
+      "emoji": "⛰️",
+      "category": "earth",
+      "tier": 3
+    },
+    {
+      "id": "cliff",
+      "name": "Cliff",
+      "emoji": "⛰️",
+      "category": "earth",
+      "tier": 5
+    },
+    {
+      "id": "swamp",
+      "name": "Swamp",
+      "emoji": "🐊",
+      "category": "life",
+      "tier": 3
+    },
+    {
+      "id": "soil",
+      "name": "Soil",
+      "emoji": "🌱",
+      "category": "earth",
+      "tier": 2
+    },
+    {
+      "id": "plant",
+      "name": "Plant",
+      "emoji": "🌱",
+      "category": "life",
+      "tier": 3
+    },
+    {
+      "id": "moss",
+      "name": "Moss",
+      "emoji": "🌿",
+      "category": "life",
+      "tier": 4
+    },
+    {
+      "id": "algae",
+      "name": "Algae",
+      "emoji": "🌿",
+      "category": "life",
+      "tier": 4
+    },
+    {
+      "id": "seaweed",
+      "name": "Seaweed",
+      "emoji": "🌿",
+      "category": "life",
+      "tier": 4
+    },
+    {
+      "id": "grass",
+      "name": "Grass",
+      "emoji": "🌿",
+      "category": "life",
+      "tier": 4
+    },
+    {
+      "id": "flower",
+      "name": "Flower",
+      "emoji": "🌸",
+      "category": "life",
+      "tier": 5
+    },
+    {
+      "id": "tree",
+      "name": "Tree",
+      "emoji": "🌳",
+      "category": "life",
+      "tier": 4
+    },
+    {
+      "id": "forest",
+      "name": "Forest",
+      "emoji": "🌲",
+      "category": "life",
+      "tier": 5
+    },
+    {
+      "id": "jungle",
+      "name": "Jungle",
+      "emoji": "🌴",
+      "category": "life",
+      "tier": 6
+    },
+    {
+      "id": "cactus",
+      "name": "Cactus",
+      "emoji": "🌵",
+      "category": "life",
+      "tier": 4
+    },
+    {
+      "id": "palm_tree",
+      "name": "Palm Tree",
+      "emoji": "🌴",
+      "category": "life",
+      "tier": 5
+    },
+    {
+      "id": "seed",
+      "name": "Seed",
+      "emoji": "🌱",
+      "category": "life",
+      "tier": 6
+    },
+    {
+      "id": "leaf",
+      "name": "Leaf",
+      "emoji": "🍃",
+      "category": "life",
+      "tier": 4
+    },
+    {
+      "id": "wood",
+      "name": "Wood",
+      "emoji": "🌳",
+      "category": "earth",
+      "tier": 5
+    },
+    {
+      "id": "charcoal",
+      "name": "Charcoal",
+      "emoji": "🔥",
+      "category": "fire",
+      "tier": 5
+    },
+    {
+      "id": "coal",
+      "name": "Coal",
+      "emoji": "⛏️",
+      "category": "earth",
+      "tier": 4
+    },
+    {
+      "id": "diamond",
+      "name": "Diamond",
+      "emoji": "💎",
+      "category": "earth",
+      "tier": 5
+    },
+    {
+      "id": "crystal",
+      "name": "Crystal",
+      "emoji": "💎",
+      "category": "earth",
+      "tier": 3
+    },
+    {
+      "id": "glass",
+      "name": "Glass",
+      "emoji": "🔮",
+      "category": "tech",
+      "tier": 4
+    },
+    {
+      "id": "mirror",
+      "name": "Mirror",
+      "emoji": "✨",
+      "category": "tech",
+      "tier": 5
+    },
+    {
+      "id": "lens",
+      "name": "Lens",
+      "emoji": "🔍",
+      "category": "tech",
+      "tier": 5
+    },
+    {
+      "id": "sandstorm",
+      "name": "Sandstorm",
+      "emoji": "🌪️",
+      "category": "wind",
+      "tier": 2
+    },
+    {
+      "id": "metal",
+      "name": "Metal",
+      "emoji": "⚙️",
+      "category": "earth",
+      "tier": 3
+    },
+    {
+      "id": "iron",
+      "name": "Iron",
+      "emoji": "⚒️",
+      "category": "earth",
+      "tier": 4
+    },
+    {
+      "id": "steel",
+      "name": "Steel",
+      "emoji": "⚔️",
+      "category": "tech",
+      "tier": 5
+    },
+    {
+      "id": "gold",
+      "name": "Gold",
+      "emoji": "🏆",
+      "category": "earth",
+      "tier": 5
+    },
+    {
+      "id": "silver",
+      "name": "Silver",
+      "emoji": "🥈",
+      "category": "earth",
+      "tier": 5
+    },
+    {
+      "id": "copper",
+      "name": "Copper",
+      "emoji": "🔩",
+      "category": "earth",
+      "tier": 4
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "emoji": "🔩",
+      "category": "earth",
+      "tier": 4
+    },
+    {
+      "id": "magnet",
+      "name": "Magnet",
+      "emoji": "⚡",
+      "category": "tech",
+      "tier": 5
+    },
+    {
+      "id": "electricity",
+      "name": "Electricity",
+      "emoji": "⚡",
+      "category": "tech",
+      "tier": 4
+    },
+    {
+      "id": "wire",
+      "name": "Wire",
+      "emoji": "🔌",
+      "category": "tech",
+      "tier": 5
+    },
+    {
+      "id": "battery",
+      "name": "Battery",
+      "emoji": "🔋",
+      "category": "tech",
+      "tier": 5
+    },
+    {
+      "id": "light",
+      "name": "Light",
+      "emoji": "💡",
+      "category": "fire",
+      "tier": 2
+    },
+    {
+      "id": "sun",
+      "name": "Sun",
+      "emoji": "☀️",
+      "category": "cosmic",
+      "tier": 4
+    },
+    {
+      "id": "moon",
+      "name": "Moon",
+      "emoji": "🌙",
+      "category": "cosmic",
+      "tier": 4
+    },
+    {
+      "id": "star",
+      "name": "Star",
+      "emoji": "⭐",
+      "category": "cosmic",
+      "tier": 7
+    },
+    {
+      "id": "sky",
+      "name": "Sky",
+      "emoji": "🌤️",
+      "category": "wind",
+      "tier": 3
+    },
+    {
+      "id": "night",
+      "name": "Night",
+      "emoji": "🌃",
+      "category": "cosmic",
+      "tier": 5
+    },
+    {
+      "id": "day",
+      "name": "Day",
+      "emoji": "☀️",
+      "category": "cosmic",
+      "tier": 5
+    },
+    {
+      "id": "eclipse",
+      "name": "Eclipse",
+      "emoji": "🌑",
+      "category": "cosmic",
+      "tier": 5
+    },
+    {
+      "id": "solar_system",
+      "name": "Solar System",
+      "emoji": "🌌",
+      "category": "cosmic",
+      "tier": 7
+    },
+    {
+      "id": "galaxy",
+      "name": "Galaxy",
+      "emoji": "🌌",
+      "category": "cosmic",
+      "tier": 8
+    },
+    {
+      "id": "universe",
+      "name": "Universe",
+      "emoji": "🌌",
+      "category": "cosmic",
+      "tier": 9
+    },
+    {
+      "id": "nebula",
+      "name": "Nebula",
+      "emoji": "✨",
+      "category": "cosmic",
+      "tier": 7
+    },
+    {
+      "id": "black_hole",
+      "name": "Black Hole",
+      "emoji": "🕳️",
+      "category": "cosmic",
+      "tier": 8
+    },
+    {
+      "id": "comet",
+      "name": "Comet",
+      "emoji": "☄️",
+      "category": "cosmic",
+      "tier": 7
+    },
+    {
+      "id": "meteor",
+      "name": "Meteor",
+      "emoji": "☄️",
+      "category": "cosmic",
+      "tier": 7
+    },
+    {
+      "id": "asteroid",
+      "name": "Asteroid",
+      "emoji": "☄️",
+      "category": "cosmic",
+      "tier": 7
+    },
+    {
+      "id": "supernova",
+      "name": "Supernova",
+      "emoji": "💥",
+      "category": "cosmic",
+      "tier": 8
+    },
+    {
+      "id": "constellation",
+      "name": "Constellation",
+      "emoji": "⭐",
+      "category": "cosmic",
+      "tier": 8
+    },
+    {
+      "id": "gravity",
+      "name": "Gravity",
+      "emoji": "🌍",
+      "category": "cosmic",
+      "tier": 5
+    },
+    {
+      "id": "space",
+      "name": "Space",
+      "emoji": "🌌",
+      "category": "cosmic",
+      "tier": 6
+    },
+    {
+      "id": "time",
+      "name": "Time",
+      "emoji": "⌛",
+      "category": "cosmic",
+      "tier": 6
+    },
+    {
+      "id": "hourglass",
+      "name": "Hourglass",
+      "emoji": "⌛",
+      "category": "human",
+      "tier": 5
+    },
+    {
+      "id": "clock",
+      "name": "Clock",
+      "emoji": "⏰",
+      "category": "tech",
+      "tier": 7
+    },
+    {
+      "id": "watch",
+      "name": "Watch",
+      "emoji": "⌚",
+      "category": "tech",
+      "tier": 8
+    },
+    {
+      "id": "life",
+      "name": "Life",
+      "emoji": "🌱",
+      "category": "life",
+      "tier": 4
+    },
+    {
+      "id": "bacteria",
+      "name": "Bacteria",
+      "emoji": "🐛",
+      "category": "life",
+      "tier": 5
+    },
+    {
+      "id": "plankton",
+      "name": "Plankton",
+      "emoji": "🌿",
+      "category": "life",
+      "tier": 5
+    },
+    {
+      "id": "fish",
+      "name": "Fish",
+      "emoji": "🐟",
+      "category": "life",
+      "tier": 5
+    },
+    {
+      "id": "shark",
+      "name": "Shark",
+      "emoji": "🦈",
+      "category": "life",
+      "tier": 6
+    },
+    {
+      "id": "whale",
+      "name": "Whale",
+      "emoji": "🐋",
+      "category": "life",
+      "tier": 6
+    },
+    {
+      "id": "dolphin",
+      "name": "Dolphin",
+      "emoji": "🐬",
+      "category": "life",
+      "tier": 6
+    },
+    {
+      "id": "octopus",
+      "name": "Octopus",
+      "emoji": "🐙",
+      "category": "life",
+      "tier": 7
+    },
+    {
+      "id": "crab",
+      "name": "Crab",
+      "emoji": "🦀",
+      "category": "life",
+      "tier": 6
+    },
+    {
+      "id": "turtle",
+      "name": "Turtle",
+      "emoji": "🐢",
+      "category": "life",
+      "tier": 5
+    },
+    {
+      "id": "coral",
+      "name": "Coral",
+      "emoji": "🌺",
+      "category": "life",
+      "tier": 5
+    },
+    {
+      "id": "frog",
+      "name": "Frog",
+      "emoji": "🐸",
+      "category": "life",
+      "tier": 5
+    },
+    {
+      "id": "lizard",
+      "name": "Lizard",
+      "emoji": "🦎",
+      "category": "life",
+      "tier": 4
+    },
+    {
+      "id": "snake",
+      "name": "Snake",
+      "emoji": "🐍",
+      "category": "life",
+      "tier": 5
+    },
+    {
+      "id": "dinosaur",
+      "name": "Dinosaur",
+      "emoji": "🐉",
+      "category": "life",
+      "tier": 6
+    },
+    {
+      "id": "fossil",
+      "name": "Fossil",
+      "emoji": "🐚",
+      "category": "earth",
+      "tier": 7
+    },
+    {
+      "id": "oil",
+      "name": "Oil",
+      "emoji": "🛢️",
+      "category": "earth",
+      "tier": 8
+    },
+    {
+      "id": "fuel",
+      "name": "Fuel",
+      "emoji": "⛽",
+      "category": "tech",
+      "tier": 9
+    },
+    {
+      "id": "plastic",
+      "name": "Plastic",
+      "emoji": "📦",
+      "category": "tech",
+      "tier": 9
+    },
+    {
+      "id": "bird",
+      "name": "Bird",
+      "emoji": "🐦",
+      "category": "life",
+      "tier": 5
+    },
+    {
+      "id": "eagle",
+      "name": "Eagle",
+      "emoji": "🦅",
+      "category": "life",
+      "tier": 6
+    },
+    {
+      "id": "owl",
+      "name": "Owl",
+      "emoji": "🦉",
+      "category": "life",
+      "tier": 6
+    },
+    {
+      "id": "penguin",
+      "name": "Penguin",
+      "emoji": "🐧",
+      "category": "life",
+      "tier": 6
+    },
+    {
+      "id": "phoenix",
+      "name": "Phoenix",
+      "emoji": "🔥",
+      "category": "cosmic",
+      "tier": 6
+    },
+    {
+      "id": "dragon",
+      "name": "Dragon",
+      "emoji": "🐉",
+      "category": "cosmic",
+      "tier": 5
+    },
+    {
+      "id": "egg",
+      "name": "Egg",
+      "emoji": "🥚",
+      "category": "life",
+      "tier": 5
+    },
+    {
+      "id": "chicken",
+      "name": "Chicken",
+      "emoji": "🐔",
+      "category": "life",
+      "tier": 8
+    },
+    {
+      "id": "insect",
+      "name": "Insect",
+      "emoji": "🐛",
+      "category": "life",
+      "tier": 5
+    },
+    {
+      "id": "bee",
+      "name": "Bee",
+      "emoji": "🐝",
+      "category": "life",
+      "tier": 6
+    },
+    {
+      "id": "honey",
+      "name": "Honey",
+      "emoji": "🍯",
+      "category": "human",
+      "tier": 7
+    },
+    {
+      "id": "butterfly",
+      "name": "Butterfly",
+      "emoji": "🦋",
+      "category": "life",
+      "tier": 6
+    },
+    {
+      "id": "spider",
+      "name": "Spider",
+      "emoji": "🕷️",
+      "category": "life",
+      "tier": 6
+    },
+    {
+      "id": "animal",
+      "name": "Animal",
+      "emoji": "🐾",
+      "category": "life",
+      "tier": 5
+    },
+    {
+      "id": "wolf",
+      "name": "Wolf",
+      "emoji": "🐺",
+      "category": "life",
+      "tier": 6
+    },
+    {
+      "id": "dog",
+      "name": "Dog",
+      "emoji": "🐕",
+      "category": "life",
+      "tier": 7
+    },
+    {
+      "id": "cat",
+      "name": "Cat",
+      "emoji": "🐈",
+      "category": "life",
+      "tier": 7
+    },
+    {
+      "id": "horse",
+      "name": "Horse",
+      "emoji": "🐎",
+      "category": "life",
+      "tier": 6
+    },
+    {
+      "id": "cow",
+      "name": "Cow",
+      "emoji": "🐄",
+      "category": "life",
+      "tier": 8
+    },
+    {
+      "id": "milk",
+      "name": "Milk",
+      "emoji": "🥛",
+      "category": "human",
+      "tier": 9
+    },
+    {
+      "id": "cheese",
+      "name": "Cheese",
+      "emoji": "🍕",
+      "category": "human",
+      "tier": 10
+    },
+    {
+      "id": "butter",
+      "name": "Butter",
+      "emoji": "🍞",
+      "category": "human",
+      "tier": 10
+    },
+    {
+      "id": "sheep",
+      "name": "Sheep",
+      "emoji": "🐑",
+      "category": "life",
+      "tier": 6
+    },
+    {
+      "id": "wool",
+      "name": "Wool",
+      "emoji": "🐑",
+      "category": "human",
+      "tier": 7
+    },
+    {
+      "id": "lion",
+      "name": "Lion",
+      "emoji": "🦁",
+      "category": "life",
+      "tier": 8
+    },
+    {
+      "id": "bear",
+      "name": "Bear",
+      "emoji": "🐻",
+      "category": "life",
+      "tier": 6
+    },
+    {
+      "id": "camel",
+      "name": "Camel",
+      "emoji": "🐪",
+      "category": "life",
+      "tier": 6
+    },
+    {
+      "id": "monkey",
+      "name": "Monkey",
+      "emoji": "🐒",
+      "category": "life",
+      "tier": 6
+    },
+    {
+      "id": "mushroom",
+      "name": "Mushroom",
+      "emoji": "🍄",
+      "category": "life",
+      "tier": 4
+    },
+    {
+      "id": "fruit",
+      "name": "Fruit",
+      "emoji": "🍎",
+      "category": "life",
+      "tier": 5
+    },
+    {
+      "id": "apple",
+      "name": "Apple",
+      "emoji": "🍎",
+      "category": "life",
+      "tier": 6
+    },
+    {
+      "id": "wheat",
+      "name": "Wheat",
+      "emoji": "🌾",
+      "category": "life",
+      "tier": 7
+    },
+    {
+      "id": "flour",
+      "name": "Flour",
+      "emoji": "🌾",
+      "category": "human",
+      "tier": 8
+    },
+    {
+      "id": "dough",
+      "name": "Dough",
+      "emoji": "🍞",
+      "category": "human",
+      "tier": 9
+    },
+    {
+      "id": "bread",
+      "name": "Bread",
+      "emoji": "🍞",
+      "category": "human",
+      "tier": 10
+    },
+    {
+      "id": "sugar",
+      "name": "Sugar",
+      "emoji": "🍬",
+      "category": "human",
+      "tier": 6
+    },
+    {
+      "id": "cake",
+      "name": "Cake",
+      "emoji": "🍰",
+      "category": "human",
+      "tier": 10
+    },
+    {
+      "id": "chocolate",
+      "name": "Chocolate",
+      "emoji": "🍫",
+      "category": "human",
+      "tier": 10
+    },
+    {
+      "id": "coffee",
+      "name": "Coffee",
+      "emoji": "☕",
+      "category": "human",
+      "tier": 7
+    },
+    {
+      "id": "tea",
+      "name": "Tea",
+      "emoji": "🍵",
+      "category": "human",
+      "tier": 5
+    },
+    {
+      "id": "pizza",
+      "name": "Pizza",
+      "emoji": "🍕",
+      "category": "human",
+      "tier": 11
+    },
+    {
+      "id": "soup",
+      "name": "Soup",
+      "emoji": "🍲",
+      "category": "human",
+      "tier": 5
+    },
+    {
+      "id": "ice_cream",
+      "name": "Ice Cream",
+      "emoji": "🍨",
+      "category": "human",
+      "tier": 7
+    },
+    {
+      "id": "salt",
+      "name": "Salt",
+      "emoji": "🌊",
+      "category": "earth",
+      "tier": 5
+    },
+    {
+      "id": "human",
+      "name": "Human",
+      "emoji": "👤",
+      "category": "human",
+      "tier": 5
+    },
+    {
+      "id": "love",
+      "name": "Love",
+      "emoji": "❤️",
+      "category": "human",
+      "tier": 6
+    },
+    {
+      "id": "family",
+      "name": "Family",
+      "emoji": "🏠",
+      "category": "human",
+      "tier": 7
+    },
+    {
+      "id": "village",
+      "name": "Village",
+      "emoji": "🏘️",
+      "category": "human",
+      "tier": 7
+    },
+    {
+      "id": "city",
+      "name": "City",
+      "emoji": "🏙️",
+      "category": "human",
+      "tier": 8
+    },
+    {
+      "id": "nation",
+      "name": "Nation",
+      "emoji": "🏛️",
+      "category": "human",
+      "tier": 9
+    },
+    {
+      "id": "world",
+      "name": "World",
+      "emoji": "🌐",
+      "category": "human",
+      "tier": 10
+    },
+    {
+      "id": "tool",
+      "name": "Tool",
+      "emoji": "🔧",
+      "category": "human",
+      "tier": 6
+    },
+    {
+      "id": "wheel",
+      "name": "Wheel",
+      "emoji": "☸️",
+      "category": "tech",
+      "tier": 7
+    },
+    {
+      "id": "blade",
+      "name": "Blade",
+      "emoji": "🔪",
+      "category": "human",
+      "tier": 4
+    },
+    {
+      "id": "sword",
+      "name": "Sword",
+      "emoji": "⚔️",
+      "category": "human",
+      "tier": 4
+    },
+    {
+      "id": "shield",
+      "name": "Shield",
+      "emoji": "🛡️",
+      "category": "human",
+      "tier": 6
+    },
+    {
+      "id": "armor",
+      "name": "Armor",
+      "emoji": "🛡️",
+      "category": "human",
+      "tier": 6
+    },
+    {
+      "id": "knight",
+      "name": "Knight",
+      "emoji": "⚔️",
+      "category": "human",
+      "tier": 6
+    },
+    {
+      "id": "king",
+      "name": "King",
+      "emoji": "👑",
+      "category": "human",
+      "tier": 7
+    },
+    {
+      "id": "crown",
+      "name": "Crown",
+      "emoji": "👑",
+      "category": "human",
+      "tier": 6
+    },
+    {
+      "id": "castle",
+      "name": "Castle",
+      "emoji": "🏰",
+      "category": "human",
+      "tier": 7
+    },
+    {
+      "id": "house",
+      "name": "House",
+      "emoji": "🏠",
+      "category": "human",
+      "tier": 6
+    },
+    {
+      "id": "wall",
+      "name": "Wall",
+      "emoji": "🏗️",
+      "category": "human",
+      "tier": 3
+    },
+    {
+      "id": "bridge",
+      "name": "Bridge",
+      "emoji": "🌉",
+      "category": "human",
+      "tier": 6
+    },
+    {
+      "id": "road",
+      "name": "Road",
+      "emoji": "🛣️",
+      "category": "human",
+      "tier": 8
+    },
+    {
+      "id": "farm",
+      "name": "Farm",
+      "emoji": "🌾",
+      "category": "human",
+      "tier": 7
+    },
+    {
+      "id": "farmer",
+      "name": "Farmer",
+      "emoji": "🌾",
+      "category": "human",
+      "tier": 6
+    },
+    {
+      "id": "garden",
+      "name": "Garden",
+      "emoji": "🌻",
+      "category": "human",
+      "tier": 7
+    },
+    {
+      "id": "paper",
+      "name": "Paper",
+      "emoji": "📄",
+      "category": "human",
+      "tier": 6
+    },
+    {
+      "id": "ink",
+      "name": "Ink",
+      "emoji": "🖋️",
+      "category": "human",
+      "tier": 6
+    },
+    {
+      "id": "book",
+      "name": "Book",
+      "emoji": "📖",
+      "category": "human",
+      "tier": 7
+    },
+    {
+      "id": "library",
+      "name": "Library",
+      "emoji": "📚",
+      "category": "human",
+      "tier": 8
+    },
+    {
+      "id": "knowledge",
+      "name": "Knowledge",
+      "emoji": "💡",
+      "category": "human",
+      "tier": 8
+    },
+    {
+      "id": "science",
+      "name": "Science",
+      "emoji": "🔬",
+      "category": "tech",
+      "tier": 7
+    },
+    {
+      "id": "alchemy",
+      "name": "Alchemy",
+      "emoji": "⚗️",
+      "category": "cosmic",
+      "tier": 8
+    },
+    {
+      "id": "magic",
+      "name": "Magic",
+      "emoji": "✨",
+      "category": "cosmic",
+      "tier": 6
+    },
+    {
+      "id": "wizard",
+      "name": "Wizard",
+      "emoji": "🔮",
+      "category": "cosmic",
+      "tier": 7
+    },
+    {
+      "id": "potion",
+      "name": "Potion",
+      "emoji": "⚗️",
+      "category": "cosmic",
+      "tier": 7
+    },
+    {
+      "id": "music",
+      "name": "Music",
+      "emoji": "🎵",
+      "category": "human",
+      "tier": 6
+    },
+    {
+      "id": "art",
+      "name": "Art",
+      "emoji": "🎨",
+      "category": "human",
+      "tier": 6
+    },
+    {
+      "id": "sculpture",
+      "name": "Sculpture",
+      "emoji": "🗿",
+      "category": "human",
+      "tier": 7
+    },
+    {
+      "id": "temple",
+      "name": "Temple",
+      "emoji": "🏛️",
+      "category": "human",
+      "tier": 8
+    },
+    {
+      "id": "pyramid",
+      "name": "Pyramid",
+      "emoji": "🔺",
+      "category": "human",
+      "tier": 5
+    },
+    {
+      "id": "money",
+      "name": "Money",
+      "emoji": "💰",
+      "category": "human",
+      "tier": 6
+    },
+    {
+      "id": "bank",
+      "name": "Bank",
+      "emoji": "🏦",
+      "category": "human",
+      "tier": 7
+    },
+    {
+      "id": "compass",
+      "name": "Compass",
+      "emoji": "🗺️",
+      "category": "tech",
+      "tier": 6
+    },
+    {
+      "id": "map",
+      "name": "Map",
+      "emoji": "🗺️",
+      "category": "human",
+      "tier": 7
+    },
+    {
+      "id": "cloth",
+      "name": "Cloth",
+      "emoji": "👕",
+      "category": "human",
+      "tier": 8
+    },
+    {
+      "id": "sail",
+      "name": "Sail",
+      "emoji": "⛵",
+      "category": "human",
+      "tier": 9
+    },
+    {
+      "id": "boat",
+      "name": "Boat",
+      "emoji": "⛵",
+      "category": "tech",
+      "tier": 6
+    },
+    {
+      "id": "ship",
+      "name": "Ship",
+      "emoji": "🚢",
+      "category": "tech",
+      "tier": 7
+    },
+    {
+      "id": "pirate",
+      "name": "Pirate",
+      "emoji": "☠️",
+      "category": "human",
+      "tier": 8
+    },
+    {
+      "id": "lighthouse",
+      "name": "Lighthouse",
+      "emoji": "💡",
+      "category": "human",
+      "tier": 4
+    },
+    {
+      "id": "anchor",
+      "name": "Anchor",
+      "emoji": "⚓",
+      "category": "tech",
+      "tier": 8
+    },
+    {
+      "id": "medicine",
+      "name": "Medicine",
+      "emoji": "💊",
+      "category": "tech",
+      "tier": 8
+    },
+    {
+      "id": "hospital",
+      "name": "Hospital",
+      "emoji": "🏥",
+      "category": "human",
+      "tier": 9
+    },
+    {
+      "id": "school",
+      "name": "School",
+      "emoji": "🏫",
+      "category": "human",
+      "tier": 9
+    },
+    {
+      "id": "university",
+      "name": "University",
+      "emoji": "🎓",
+      "category": "human",
+      "tier": 10
+    },
+    {
+      "id": "engine",
+      "name": "Engine",
+      "emoji": "⚙️",
+      "category": "tech",
+      "tier": 8
+    },
+    {
+      "id": "steam_engine",
+      "name": "Steam Engine",
+      "emoji": "🚂",
+      "category": "tech",
+      "tier": 4
+    },
+    {
+      "id": "train",
+      "name": "Train",
+      "emoji": "🚂",
+      "category": "tech",
+      "tier": 6
+    },
+    {
+      "id": "car",
+      "name": "Car",
+      "emoji": "🚗",
+      "category": "tech",
+      "tier": 9
+    },
+    {
+      "id": "bicycle",
+      "name": "Bicycle",
+      "emoji": "🚲",
+      "category": "tech",
+      "tier": 8
+    },
+    {
+      "id": "airplane",
+      "name": "Airplane",
+      "emoji": "✈️",
+      "category": "tech",
+      "tier": 6
+    },
+    {
+      "id": "helicopter",
+      "name": "Helicopter",
+      "emoji": "🚁",
+      "category": "tech",
+      "tier": 7
+    },
+    {
+      "id": "submarine",
+      "name": "Submarine",
+      "emoji": "🚢",
+      "category": "tech",
+      "tier": 7
+    },
+    {
+      "id": "rocket",
+      "name": "Rocket",
+      "emoji": "🚀",
+      "category": "tech",
+      "tier": 7
+    },
+    {
+      "id": "spaceship",
+      "name": "Spaceship",
+      "emoji": "🚀",
+      "category": "cosmic",
+      "tier": 8
+    },
+    {
+      "id": "astronaut",
+      "name": "Astronaut",
+      "emoji": "🚀",
+      "category": "cosmic",
+      "tier": 8
+    },
+    {
+      "id": "satellite",
+      "name": "Satellite",
+      "emoji": "🛰️",
+      "category": "tech",
+      "tier": 7
+    },
+    {
+      "id": "space_station",
+      "name": "Space Station",
+      "emoji": "🛰️",
+      "category": "cosmic",
+      "tier": 8
+    },
+    {
+      "id": "telescope",
+      "name": "Telescope",
+      "emoji": "🔭",
+      "category": "tech",
+      "tier": 5
+    },
+    {
+      "id": "microscope",
+      "name": "Microscope",
+      "emoji": "🔬",
+      "category": "tech",
+      "tier": 6
+    },
+    {
+      "id": "camera",
+      "name": "Camera",
+      "emoji": "📷",
+      "category": "tech",
+      "tier": 6
+    },
+    {
+      "id": "film",
+      "name": "Film",
+      "emoji": "🎬",
+      "category": "human",
+      "tier": 7
+    },
+    {
+      "id": "radio",
+      "name": "Radio",
+      "emoji": "📻",
+      "category": "tech",
+      "tier": 7
+    },
+    {
+      "id": "television",
+      "name": "Television",
+      "emoji": "📺",
+      "category": "tech",
+      "tier": 8
+    },
+    {
+      "id": "telephone",
+      "name": "Telephone",
+      "emoji": "☎️",
+      "category": "tech",
+      "tier": 6
+    },
+    {
+      "id": "silicon",
+      "name": "Silicon",
+      "emoji": "💿",
+      "category": "tech",
+      "tier": 5
+    },
+    {
+      "id": "microchip",
+      "name": "Microchip",
+      "emoji": "💻",
+      "category": "tech",
+      "tier": 6
+    },
+    {
+      "id": "computer",
+      "name": "Computer",
+      "emoji": "💻",
+      "category": "tech",
+      "tier": 7
+    },
+    {
+      "id": "smartphone",
+      "name": "Smartphone",
+      "emoji": "📱",
+      "category": "tech",
+      "tier": 8
+    },
+    {
+      "id": "internet",
+      "name": "Internet",
+      "emoji": "🌐",
+      "category": "tech",
+      "tier": 8
+    },
+    {
+      "id": "software",
+      "name": "Software",
+      "emoji": "💾",
+      "category": "tech",
+      "tier": 9
+    },
+    {
+      "id": "video_game",
+      "name": "Video Game",
+      "emoji": "🎮",
+      "category": "tech",
+      "tier": 8
+    },
+    {
+      "id": "robot",
+      "name": "Robot",
+      "emoji": "🤖",
+      "category": "tech",
+      "tier": 7
+    },
+    {
+      "id": "ai",
+      "name": "AI",
+      "emoji": "🤖",
+      "category": "tech",
+      "tier": 9
+    },
+    {
+      "id": "cyborg",
+      "name": "Cyborg",
+      "emoji": "🤖",
+      "category": "tech",
+      "tier": 8
+    },
+    {
+      "id": "laser",
+      "name": "Laser",
+      "emoji": "⚡",
+      "category": "tech",
+      "tier": 3
+    },
+    {
+      "id": "solar_panel",
+      "name": "Solar Panel",
+      "emoji": "☀️",
+      "category": "tech",
+      "tier": 5
+    },
+    {
+      "id": "wind_turbine",
+      "name": "Wind Turbine",
+      "emoji": "🌬️",
+      "category": "tech",
+      "tier": 9
+    },
+    {
+      "id": "nuclear",
+      "name": "Nuclear",
+      "emoji": "☢️",
+      "category": "tech",
+      "tier": 9
+    },
+    {
+      "id": "factory",
+      "name": "Factory",
+      "emoji": "🏭",
+      "category": "tech",
+      "tier": 9
+    },
+    {
+      "id": "skyscraper",
+      "name": "Skyscraper",
+      "emoji": "🏢",
+      "category": "human",
+      "tier": 9
+    },
+    {
+      "id": "automaton",
+      "name": "Automaton",
+      "emoji": "🤖",
+      "category": "tech",
+      "tier": 8
+    },
+    {
+      "id": "alien",
+      "name": "Alien",
+      "emoji": "👽",
+      "category": "cosmic",
+      "tier": 7
+    },
+    {
+      "id": "ufo",
+      "name": "UFO",
+      "emoji": "👽",
+      "category": "cosmic",
+      "tier": 8
+    },
+    {
+      "id": "mars",
+      "name": "Mars",
+      "emoji": "🔴",
+      "category": "cosmic",
+      "tier": 7
+    },
+    {
+      "id": "space_colony",
+      "name": "Space Colony",
+      "emoji": "🚀",
+      "category": "cosmic",
+      "tier": 8
+    },
+    {
+      "id": "time_machine",
+      "name": "Time Machine",
+      "emoji": "⌛",
+      "category": "cosmic",
+      "tier": 9
+    },
+    {
+      "id": "portal",
+      "name": "Portal",
+      "emoji": "🌀",
+      "category": "cosmic",
+      "tier": 7
+    },
+    {
+      "id": "crystal_ball",
+      "name": "Crystal Ball",
+      "emoji": "🔮",
+      "category": "cosmic",
+      "tier": 7
+    },
+    {
+      "id": "fireworks",
+      "name": "Fireworks",
+      "emoji": "🎆",
+      "category": "fire",
+      "tier": 7
+    },
+    {
+      "id": "gunpowder",
+      "name": "Gunpowder",
+      "emoji": "💣",
+      "category": "fire",
+      "tier": 6
+    },
+    {
+      "id": "bomb",
+      "name": "Bomb",
+      "emoji": "💣",
+      "category": "fire",
+      "tier": 7
+    },
+    {
+      "id": "gemstone",
+      "name": "Gemstone",
+      "emoji": "💎",
+      "category": "earth",
+      "tier": 4
+    },
+    {
+      "id": "ring",
+      "name": "Ring",
+      "emoji": "💍",
+      "category": "human",
+      "tier": 6
+    },
+    {
+      "id": "lantern",
+      "name": "Lantern",
+      "emoji": "🏮",
+      "category": "human",
+      "tier": 7
+    },
+    {
+      "id": "candle",
+      "name": "Candle",
+      "emoji": "🕯️",
+      "category": "fire",
+      "tier": 8
+    },
+    {
+      "id": "wax",
+      "name": "Wax",
+      "emoji": "🕯️",
+      "category": "human",
+      "tier": 7
+    },
+    {
+      "id": "soap",
+      "name": "Soap",
+      "emoji": "🛁",
+      "category": "human",
+      "tier": 9
+    },
+    {
+      "id": "bubble",
+      "name": "Bubble",
+      "emoji": "💦",
+      "category": "water",
+      "tier": 10
+    },
+    {
+      "id": "fountain",
+      "name": "Fountain",
+      "emoji": "⛲",
+      "category": "human",
+      "tier": 8
+    },
+    {
+      "id": "snowman",
+      "name": "Snowman",
+      "emoji": "⛄",
+      "category": "water",
+      "tier": 4
+    },
+    {
+      "id": "campfire",
+      "name": "Campfire",
+      "emoji": "🔥",
+      "category": "fire",
+      "tier": 6
+    },
+    {
+      "id": "tent",
+      "name": "Tent",
+      "emoji": "🏕️",
+      "category": "human",
+      "tier": 9
+    },
+    {
+      "id": "drum",
+      "name": "Drum",
+      "emoji": "🥁",
+      "category": "human",
+      "tier": 7
+    },
+    {
+      "id": "guitar",
+      "name": "Guitar",
+      "emoji": "🎸",
+      "category": "human",
+      "tier": 7
+    },
+    {
+      "id": "trophy",
+      "name": "Trophy",
+      "emoji": "🏆",
+      "category": "human",
+      "tier": 8
+    },
+    {
+      "id": "medal",
+      "name": "Medal",
+      "emoji": "🏅",
+      "category": "human",
+      "tier": 7
+    },
+    {
+      "id": "quantum",
+      "name": "Quantum",
+      "emoji": "⚛️",
+      "category": "tech",
+      "tier": 9
+    },
+    {
+      "id": "atom",
+      "name": "Atom",
+      "emoji": "⚛️",
+      "category": "tech",
+      "tier": 8
+    },
+    {
+      "id": "dna",
+      "name": "DNA",
+      "emoji": "🔬",
+      "category": "life",
+      "tier": 7
+    },
+    {
+      "id": "coal_mine",
+      "name": "Coal Mine",
+      "emoji": "⛏️",
+      "category": "earth",
+      "tier": 5
+    }
+  ],
+  "recipes": [
+    {
+      "a": "airplane",
+      "b": "alien",
+      "result": "ufo"
+    },
+    {
+      "a": "airplane",
+      "b": "space",
+      "result": "rocket"
+    },
+    {
+      "a": "airplane",
+      "b": "wind",
+      "result": "helicopter"
+    },
+    {
+      "a": "alchemy",
+      "b": "human",
+      "result": "medicine"
+    },
+    {
+      "a": "alchemy",
+      "b": "water",
+      "result": "potion"
+    },
+    {
+      "a": "alien",
+      "b": "spaceship",
+      "result": "ufo"
+    },
+    {
+      "a": "animal",
+      "b": "beach",
+      "result": "crab"
+    },
+    {
+      "a": "animal",
+      "b": "cave",
+      "result": "bear"
+    },
+    {
+      "a": "animal",
+      "b": "cloud",
+      "result": "sheep"
+    },
+    {
+      "a": "animal",
+      "b": "desert",
+      "result": "camel"
+    },
+    {
+      "a": "animal",
+      "b": "farm",
+      "result": "cow"
+    },
+    {
+      "a": "animal",
+      "b": "forest",
+      "result": "wolf"
+    },
+    {
+      "a": "animal",
+      "b": "grass",
+      "result": "horse"
+    },
+    {
+      "a": "animal",
+      "b": "house",
+      "result": "cat"
+    },
+    {
+      "a": "animal",
+      "b": "jungle",
+      "result": "monkey"
+    },
+    {
+      "a": "animal",
+      "b": "milk",
+      "result": "cat"
+    },
+    {
+      "a": "animal",
+      "b": "moon",
+      "result": "wolf"
+    },
+    {
+      "a": "animal",
+      "b": "music",
+      "result": "drum"
+    },
+    {
+      "a": "animal",
+      "b": "ocean",
+      "result": "whale"
+    },
+    {
+      "a": "animal",
+      "b": "sand",
+      "result": "crab"
+    },
+    {
+      "a": "animal",
+      "b": "shield",
+      "result": "turtle"
+    },
+    {
+      "a": "animal",
+      "b": "tree",
+      "result": "monkey"
+    },
+    {
+      "a": "armor",
+      "b": "human",
+      "result": "knight"
+    },
+    {
+      "a": "art",
+      "b": "computer",
+      "result": "video_game"
+    },
+    {
+      "a": "art",
+      "b": "stone",
+      "result": "sculpture"
+    },
+    {
+      "a": "ash",
+      "b": "oil",
+      "result": "soap"
+    },
+    {
+      "a": "ash",
+      "b": "wood",
+      "result": "campfire"
+    },
+    {
+      "a": "asteroid",
+      "b": "fire",
+      "result": "meteor"
+    },
+    {
+      "a": "astronaut",
+      "b": "house",
+      "result": "space_station"
+    },
+    {
+      "a": "atom",
+      "b": "energy",
+      "result": "nuclear"
+    },
+    {
+      "a": "atom",
+      "b": "science",
+      "result": "quantum"
+    },
+    {
+      "a": "bacteria",
+      "b": "lens",
+      "result": "microscope"
+    },
+    {
+      "a": "bacteria",
+      "b": "milk",
+      "result": "cheese"
+    },
+    {
+      "a": "beach",
+      "b": "tree",
+      "result": "palm_tree"
+    },
+    {
+      "a": "bee",
+      "b": "fire",
+      "result": "wax"
+    },
+    {
+      "a": "bee",
+      "b": "flower",
+      "result": "honey"
+    },
+    {
+      "a": "bird",
+      "b": "bird",
+      "result": "egg"
+    },
+    {
+      "a": "bird",
+      "b": "engine",
+      "result": "airplane"
+    },
+    {
+      "a": "bird",
+      "b": "farm",
+      "result": "chicken"
+    },
+    {
+      "a": "bird",
+      "b": "fire",
+      "result": "phoenix"
+    },
+    {
+      "a": "bird",
+      "b": "human",
+      "result": "music"
+    },
+    {
+      "a": "bird",
+      "b": "ice",
+      "result": "penguin"
+    },
+    {
+      "a": "bird",
+      "b": "metal",
+      "result": "airplane"
+    },
+    {
+      "a": "bird",
+      "b": "moon",
+      "result": "owl"
+    },
+    {
+      "a": "bird",
+      "b": "mountain",
+      "result": "eagle"
+    },
+    {
+      "a": "bird",
+      "b": "night",
+      "result": "owl"
+    },
+    {
+      "a": "bird",
+      "b": "snow",
+      "result": "penguin"
+    },
+    {
+      "a": "black_hole",
+      "b": "energy",
+      "result": "portal"
+    },
+    {
+      "a": "blade",
+      "b": "fish",
+      "result": "shark"
+    },
+    {
+      "a": "blade",
+      "b": "sheep",
+      "result": "wool"
+    },
+    {
+      "a": "blade",
+      "b": "steel",
+      "result": "sword"
+    },
+    {
+      "a": "boat",
+      "b": "sail",
+      "result": "ship"
+    },
+    {
+      "a": "boat",
+      "b": "steel",
+      "result": "ship"
+    },
+    {
+      "a": "book",
+      "b": "book",
+      "result": "library"
+    },
+    {
+      "a": "book",
+      "b": "house",
+      "result": "library"
+    },
+    {
+      "a": "book",
+      "b": "human",
+      "result": "knowledge"
+    },
+    {
+      "a": "bread",
+      "b": "sugar",
+      "result": "cake"
+    },
+    {
+      "a": "brick",
+      "b": "brick",
+      "result": "wall"
+    },
+    {
+      "a": "brick",
+      "b": "human",
+      "result": "house"
+    },
+    {
+      "a": "brick",
+      "b": "knight",
+      "result": "castle"
+    },
+    {
+      "a": "camera",
+      "b": "time",
+      "result": "film"
+    },
+    {
+      "a": "candle",
+      "b": "paper",
+      "result": "lantern"
+    },
+    {
+      "a": "car",
+      "b": "earth",
+      "result": "road"
+    },
+    {
+      "a": "castle",
+      "b": "magic",
+      "result": "temple"
+    },
+    {
+      "a": "cat",
+      "b": "sun",
+      "result": "lion"
+    },
+    {
+      "a": "cave",
+      "b": "insect",
+      "result": "spider"
+    },
+    {
+      "a": "cave",
+      "b": "plant",
+      "result": "mushroom"
+    },
+    {
+      "a": "charcoal",
+      "b": "dust",
+      "result": "gunpowder"
+    },
+    {
+      "a": "charcoal",
+      "b": "water",
+      "result": "ink"
+    },
+    {
+      "a": "cheese",
+      "b": "dough",
+      "result": "pizza"
+    },
+    {
+      "a": "chicken",
+      "b": "water",
+      "result": "soup"
+    },
+    {
+      "a": "city",
+      "b": "city",
+      "result": "nation"
+    },
+    {
+      "a": "city",
+      "b": "moon",
+      "result": "space_colony"
+    },
+    {
+      "a": "city",
+      "b": "steel",
+      "result": "skyscraper"
+    },
+    {
+      "a": "clay",
+      "b": "fire",
+      "result": "brick"
+    },
+    {
+      "a": "clay",
+      "b": "life",
+      "result": "human"
+    },
+    {
+      "a": "cliff",
+      "b": "river",
+      "result": "waterfall"
+    },
+    {
+      "a": "clock",
+      "b": "human",
+      "result": "watch"
+    },
+    {
+      "a": "clock",
+      "b": "quantum",
+      "result": "time_machine"
+    },
+    {
+      "a": "cloth",
+      "b": "wind",
+      "result": "sail"
+    },
+    {
+      "a": "cloth",
+      "b": "wood",
+      "result": "tent"
+    },
+    {
+      "a": "cloud",
+      "b": "earth",
+      "result": "fog"
+    },
+    {
+      "a": "cloud",
+      "b": "energy",
+      "result": "storm"
+    },
+    {
+      "a": "cloud",
+      "b": "fire",
+      "result": "lightning"
+    },
+    {
+      "a": "cloud",
+      "b": "ice",
+      "result": "snow"
+    },
+    {
+      "a": "cloud",
+      "b": "lightning",
+      "result": "thunder"
+    },
+    {
+      "a": "cloud",
+      "b": "space",
+      "result": "nebula"
+    },
+    {
+      "a": "cloud",
+      "b": "steam",
+      "result": "rain"
+    },
+    {
+      "a": "cloud",
+      "b": "sun",
+      "result": "sky"
+    },
+    {
+      "a": "cloud",
+      "b": "water",
+      "result": "rain"
+    },
+    {
+      "a": "cloud",
+      "b": "wind",
+      "result": "storm"
+    },
+    {
+      "a": "coal",
+      "b": "iron",
+      "result": "steel"
+    },
+    {
+      "a": "coal",
+      "b": "metal",
+      "result": "steel"
+    },
+    {
+      "a": "coal",
+      "b": "mountain",
+      "result": "coal_mine"
+    },
+    {
+      "a": "coal",
+      "b": "pressure",
+      "result": "diamond"
+    },
+    {
+      "a": "compass",
+      "b": "paper",
+      "result": "map"
+    },
+    {
+      "a": "computer",
+      "b": "computer",
+      "result": "internet"
+    },
+    {
+      "a": "computer",
+      "b": "knowledge",
+      "result": "software"
+    },
+    {
+      "a": "computer",
+      "b": "metal",
+      "result": "robot"
+    },
+    {
+      "a": "computer",
+      "b": "telephone",
+      "result": "smartphone"
+    },
+    {
+      "a": "computer",
+      "b": "world",
+      "result": "internet"
+    },
+    {
+      "a": "continent",
+      "b": "continent",
+      "result": "planet"
+    },
+    {
+      "a": "copper",
+      "b": "electricity",
+      "result": "wire"
+    },
+    {
+      "a": "cow",
+      "b": "farmer",
+      "result": "milk"
+    },
+    {
+      "a": "cow",
+      "b": "human",
+      "result": "milk"
+    },
+    {
+      "a": "crown",
+      "b": "human",
+      "result": "king"
+    },
+    {
+      "a": "crystal",
+      "b": "lava",
+      "result": "gemstone"
+    },
+    {
+      "a": "crystal",
+      "b": "light",
+      "result": "laser"
+    },
+    {
+      "a": "crystal",
+      "b": "magic",
+      "result": "crystal_ball"
+    },
+    {
+      "a": "day",
+      "b": "night",
+      "result": "time"
+    },
+    {
+      "a": "desert",
+      "b": "palm_tree",
+      "result": "oasis"
+    },
+    {
+      "a": "desert",
+      "b": "planet",
+      "result": "mars"
+    },
+    {
+      "a": "desert",
+      "b": "plant",
+      "result": "cactus"
+    },
+    {
+      "a": "desert",
+      "b": "river",
+      "result": "canyon"
+    },
+    {
+      "a": "desert",
+      "b": "stone",
+      "result": "pyramid"
+    },
+    {
+      "a": "desert",
+      "b": "water",
+      "result": "oasis"
+    },
+    {
+      "a": "desert",
+      "b": "wind",
+      "result": "dune"
+    },
+    {
+      "a": "diamond",
+      "b": "gold",
+      "result": "crown"
+    },
+    {
+      "a": "dinosaur",
+      "b": "earth",
+      "result": "fossil"
+    },
+    {
+      "a": "dinosaur",
+      "b": "fire",
+      "result": "dragon"
+    },
+    {
+      "a": "dinosaur",
+      "b": "stone",
+      "result": "fossil"
+    },
+    {
+      "a": "dough",
+      "b": "fire",
+      "result": "bread"
+    },
+    {
+      "a": "dough",
+      "b": "sugar",
+      "result": "cake"
+    },
+    {
+      "a": "dust",
+      "b": "fire",
+      "result": "ash"
+    },
+    {
+      "a": "dust",
+      "b": "lava",
+      "result": "ash"
+    },
+    {
+      "a": "dust",
+      "b": "star",
+      "result": "nebula"
+    },
+    {
+      "a": "dust",
+      "b": "wind",
+      "result": "sandstorm"
+    },
+    {
+      "a": "earth",
+      "b": "earth",
+      "result": "mountain"
+    },
+    {
+      "a": "earth",
+      "b": "egg",
+      "result": "lizard"
+    },
+    {
+      "a": "earth",
+      "b": "energy",
+      "result": "earthquake"
+    },
+    {
+      "a": "earth",
+      "b": "farmer",
+      "result": "farm"
+    },
+    {
+      "a": "earth",
+      "b": "fire",
+      "result": "lava"
+    },
+    {
+      "a": "earth",
+      "b": "life",
+      "result": "animal"
+    },
+    {
+      "a": "earth",
+      "b": "metal",
+      "result": "iron"
+    },
+    {
+      "a": "earth",
+      "b": "moon",
+      "result": "gravity"
+    },
+    {
+      "a": "earth",
+      "b": "mud",
+      "result": "soil"
+    },
+    {
+      "a": "earth",
+      "b": "ocean",
+      "result": "island"
+    },
+    {
+      "a": "earth",
+      "b": "paper",
+      "result": "map"
+    },
+    {
+      "a": "earth",
+      "b": "planet",
+      "result": "gravity"
+    },
+    {
+      "a": "earth",
+      "b": "plant",
+      "result": "grass"
+    },
+    {
+      "a": "earth",
+      "b": "pressure",
+      "result": "earthquake"
+    },
+    {
+      "a": "earth",
+      "b": "rain",
+      "result": "soil"
+    },
+    {
+      "a": "earth",
+      "b": "steam",
+      "result": "geyser"
+    },
+    {
+      "a": "earth",
+      "b": "water",
+      "result": "mud"
+    },
+    {
+      "a": "earth",
+      "b": "wind",
+      "result": "dust"
+    },
+    {
+      "a": "earthquake",
+      "b": "ocean",
+      "result": "tsunami"
+    },
+    {
+      "a": "earthquake",
+      "b": "wave",
+      "result": "tsunami"
+    },
+    {
+      "a": "egg",
+      "b": "farm",
+      "result": "chicken"
+    },
+    {
+      "a": "egg",
+      "b": "volcano",
+      "result": "dinosaur"
+    },
+    {
+      "a": "egg",
+      "b": "wind",
+      "result": "bird"
+    },
+    {
+      "a": "electricity",
+      "b": "glass",
+      "result": "light"
+    },
+    {
+      "a": "electricity",
+      "b": "iron",
+      "result": "magnet"
+    },
+    {
+      "a": "electricity",
+      "b": "metal",
+      "result": "battery"
+    },
+    {
+      "a": "electricity",
+      "b": "microchip",
+      "result": "computer"
+    },
+    {
+      "a": "electricity",
+      "b": "music",
+      "result": "radio"
+    },
+    {
+      "a": "electricity",
+      "b": "sand",
+      "result": "silicon"
+    },
+    {
+      "a": "electricity",
+      "b": "silicon",
+      "result": "microchip"
+    },
+    {
+      "a": "electricity",
+      "b": "wire",
+      "result": "telephone"
+    },
+    {
+      "a": "energy",
+      "b": "fire",
+      "result": "light"
+    },
+    {
+      "a": "energy",
+      "b": "human",
+      "result": "magic"
+    },
+    {
+      "a": "energy",
+      "b": "light",
+      "result": "laser"
+    },
+    {
+      "a": "energy",
+      "b": "metal",
+      "result": "electricity"
+    },
+    {
+      "a": "energy",
+      "b": "science",
+      "result": "atom"
+    },
+    {
+      "a": "energy",
+      "b": "star",
+      "result": "supernova"
+    },
+    {
+      "a": "energy",
+      "b": "storm",
+      "result": "lightning"
+    },
+    {
+      "a": "energy",
+      "b": "swamp",
+      "result": "life"
+    },
+    {
+      "a": "energy",
+      "b": "wheel",
+      "result": "engine"
+    },
+    {
+      "a": "engine",
+      "b": "fire",
+      "result": "rocket"
+    },
+    {
+      "a": "engine",
+      "b": "house",
+      "result": "factory"
+    },
+    {
+      "a": "engine",
+      "b": "road",
+      "result": "car"
+    },
+    {
+      "a": "engine",
+      "b": "steam",
+      "result": "steam_engine"
+    },
+    {
+      "a": "engine",
+      "b": "time",
+      "result": "time_machine"
+    },
+    {
+      "a": "engine",
+      "b": "wheel",
+      "result": "car"
+    },
+    {
+      "a": "engine",
+      "b": "wind",
+      "result": "wind_turbine"
+    },
+    {
+      "a": "family",
+      "b": "house",
+      "result": "village"
+    },
+    {
+      "a": "farm",
+      "b": "grass",
+      "result": "wheat"
+    },
+    {
+      "a": "farmer",
+      "b": "plant",
+      "result": "wheat"
+    },
+    {
+      "a": "fire",
+      "b": "fire",
+      "result": "energy"
+    },
+    {
+      "a": "fire",
+      "b": "forest",
+      "result": "campfire"
+    },
+    {
+      "a": "fire",
+      "b": "fruit",
+      "result": "sugar"
+    },
+    {
+      "a": "fire",
+      "b": "honey",
+      "result": "wax"
+    },
+    {
+      "a": "fire",
+      "b": "iron",
+      "result": "steel"
+    },
+    {
+      "a": "fire",
+      "b": "lizard",
+      "result": "dragon"
+    },
+    {
+      "a": "fire",
+      "b": "metal",
+      "result": "sword"
+    },
+    {
+      "a": "fire",
+      "b": "mountain",
+      "result": "volcano"
+    },
+    {
+      "a": "fire",
+      "b": "mud",
+      "result": "brick"
+    },
+    {
+      "a": "fire",
+      "b": "ocean",
+      "result": "salt"
+    },
+    {
+      "a": "fire",
+      "b": "oil",
+      "result": "fuel"
+    },
+    {
+      "a": "fire",
+      "b": "planet",
+      "result": "sun"
+    },
+    {
+      "a": "fire",
+      "b": "salt",
+      "result": "gunpowder"
+    },
+    {
+      "a": "fire",
+      "b": "sand",
+      "result": "glass"
+    },
+    {
+      "a": "fire",
+      "b": "sky",
+      "result": "sun"
+    },
+    {
+      "a": "fire",
+      "b": "space",
+      "result": "star"
+    },
+    {
+      "a": "fire",
+      "b": "star",
+      "result": "supernova"
+    },
+    {
+      "a": "fire",
+      "b": "stone",
+      "result": "metal"
+    },
+    {
+      "a": "fire",
+      "b": "tree",
+      "result": "charcoal"
+    },
+    {
+      "a": "fire",
+      "b": "water",
+      "result": "steam"
+    },
+    {
+      "a": "fire",
+      "b": "wax",
+      "result": "candle"
+    },
+    {
+      "a": "fire",
+      "b": "wind",
+      "result": "smoke"
+    },
+    {
+      "a": "fire",
+      "b": "wood",
+      "result": "charcoal"
+    },
+    {
+      "a": "fish",
+      "b": "ink",
+      "result": "octopus"
+    },
+    {
+      "a": "fish",
+      "b": "mountain",
+      "result": "whale"
+    },
+    {
+      "a": "fish",
+      "b": "ocean",
+      "result": "shark"
+    },
+    {
+      "a": "fish",
+      "b": "sea",
+      "result": "dolphin"
+    },
+    {
+      "a": "flour",
+      "b": "water",
+      "result": "dough"
+    },
+    {
+      "a": "flower",
+      "b": "house",
+      "result": "garden"
+    },
+    {
+      "a": "flower",
+      "b": "human",
+      "result": "art"
+    },
+    {
+      "a": "flower",
+      "b": "insect",
+      "result": "bee"
+    },
+    {
+      "a": "flower",
+      "b": "tree",
+      "result": "fruit"
+    },
+    {
+      "a": "flower",
+      "b": "wind",
+      "result": "seed"
+    },
+    {
+      "a": "fog",
+      "b": "water",
+      "result": "mist"
+    },
+    {
+      "a": "forest",
+      "b": "life",
+      "result": "animal"
+    },
+    {
+      "a": "forest",
+      "b": "rain",
+      "result": "jungle"
+    },
+    {
+      "a": "fossil",
+      "b": "pressure",
+      "result": "oil"
+    },
+    {
+      "a": "fossil",
+      "b": "time",
+      "result": "oil"
+    },
+    {
+      "a": "fruit",
+      "b": "tree",
+      "result": "apple"
+    },
+    {
+      "a": "fuel",
+      "b": "metal",
+      "result": "engine"
+    },
+    {
+      "a": "galaxy",
+      "b": "galaxy",
+      "result": "universe"
+    },
+    {
+      "a": "gemstone",
+      "b": "gold",
+      "result": "ring"
+    },
+    {
+      "a": "glass",
+      "b": "glass",
+      "result": "lens"
+    },
+    {
+      "a": "glass",
+      "b": "metal",
+      "result": "mirror"
+    },
+    {
+      "a": "glass",
+      "b": "sand",
+      "result": "hourglass"
+    },
+    {
+      "a": "glass",
+      "b": "silver",
+      "result": "mirror"
+    },
+    {
+      "a": "glass",
+      "b": "sky",
+      "result": "telescope"
+    },
+    {
+      "a": "glass",
+      "b": "sun",
+      "result": "solar_panel"
+    },
+    {
+      "a": "glass",
+      "b": "wizard",
+      "result": "crystal_ball"
+    },
+    {
+      "a": "gold",
+      "b": "human",
+      "result": "money"
+    },
+    {
+      "a": "gold",
+      "b": "knight",
+      "result": "medal"
+    },
+    {
+      "a": "gold",
+      "b": "medal",
+      "result": "trophy"
+    },
+    {
+      "a": "gold",
+      "b": "paper",
+      "result": "money"
+    },
+    {
+      "a": "gold",
+      "b": "science",
+      "result": "alchemy"
+    },
+    {
+      "a": "grass",
+      "b": "life",
+      "result": "insect"
+    },
+    {
+      "a": "grass",
+      "b": "lizard",
+      "result": "snake"
+    },
+    {
+      "a": "gravity",
+      "b": "supernova",
+      "result": "black_hole"
+    },
+    {
+      "a": "gunpowder",
+      "b": "metal",
+      "result": "bomb"
+    },
+    {
+      "a": "gunpowder",
+      "b": "rainbow",
+      "result": "fireworks"
+    },
+    {
+      "a": "gunpowder",
+      "b": "sky",
+      "result": "fireworks"
+    },
+    {
+      "a": "honey",
+      "b": "plant",
+      "result": "sugar"
+    },
+    {
+      "a": "hot_spring",
+      "b": "seed",
+      "result": "coffee"
+    },
+    {
+      "a": "hourglass",
+      "b": "sun",
+      "result": "time"
+    },
+    {
+      "a": "house",
+      "b": "house",
+      "result": "village"
+    },
+    {
+      "a": "house",
+      "b": "king",
+      "result": "castle"
+    },
+    {
+      "a": "house",
+      "b": "knowledge",
+      "result": "school"
+    },
+    {
+      "a": "house",
+      "b": "mars",
+      "result": "space_colony"
+    },
+    {
+      "a": "house",
+      "b": "medicine",
+      "result": "hospital"
+    },
+    {
+      "a": "house",
+      "b": "money",
+      "result": "bank"
+    },
+    {
+      "a": "house",
+      "b": "satellite",
+      "result": "space_station"
+    },
+    {
+      "a": "house",
+      "b": "sea",
+      "result": "lighthouse"
+    },
+    {
+      "a": "house",
+      "b": "wheat",
+      "result": "farm"
+    },
+    {
+      "a": "human",
+      "b": "human",
+      "result": "love"
+    },
+    {
+      "a": "human",
+      "b": "love",
+      "result": "family"
+    },
+    {
+      "a": "human",
+      "b": "magic",
+      "result": "wizard"
+    },
+    {
+      "a": "human",
+      "b": "metal",
+      "result": "tool"
+    },
+    {
+      "a": "human",
+      "b": "microscope",
+      "result": "science"
+    },
+    {
+      "a": "human",
+      "b": "plant",
+      "result": "farmer"
+    },
+    {
+      "a": "human",
+      "b": "rainbow",
+      "result": "art"
+    },
+    {
+      "a": "human",
+      "b": "robot",
+      "result": "cyborg"
+    },
+    {
+      "a": "human",
+      "b": "rocket",
+      "result": "astronaut"
+    },
+    {
+      "a": "human",
+      "b": "ship",
+      "result": "pirate"
+    },
+    {
+      "a": "human",
+      "b": "snow",
+      "result": "snowman"
+    },
+    {
+      "a": "human",
+      "b": "software",
+      "result": "ai"
+    },
+    {
+      "a": "human",
+      "b": "soil",
+      "result": "farmer"
+    },
+    {
+      "a": "human",
+      "b": "spaceship",
+      "result": "astronaut"
+    },
+    {
+      "a": "human",
+      "b": "steel",
+      "result": "armor"
+    },
+    {
+      "a": "human",
+      "b": "stone",
+      "result": "tool"
+    },
+    {
+      "a": "human",
+      "b": "sword",
+      "result": "knight"
+    },
+    {
+      "a": "human",
+      "b": "wind",
+      "result": "music"
+    },
+    {
+      "a": "human",
+      "b": "wolf",
+      "result": "dog"
+    },
+    {
+      "a": "ice",
+      "b": "milk",
+      "result": "ice_cream"
+    },
+    {
+      "a": "ice",
+      "b": "mountain",
+      "result": "glacier"
+    },
+    {
+      "a": "ice",
+      "b": "rain",
+      "result": "hail"
+    },
+    {
+      "a": "ice",
+      "b": "space",
+      "result": "comet"
+    },
+    {
+      "a": "ice",
+      "b": "star",
+      "result": "comet"
+    },
+    {
+      "a": "ice",
+      "b": "stone",
+      "result": "crystal"
+    },
+    {
+      "a": "ice",
+      "b": "sun",
+      "result": "aurora"
+    },
+    {
+      "a": "ink",
+      "b": "paper",
+      "result": "book"
+    },
+    {
+      "a": "insect",
+      "b": "leaf",
+      "result": "butterfly"
+    },
+    {
+      "a": "insect",
+      "b": "rainbow",
+      "result": "butterfly"
+    },
+    {
+      "a": "iron",
+      "b": "ship",
+      "result": "anchor"
+    },
+    {
+      "a": "iron",
+      "b": "water",
+      "result": "rust"
+    },
+    {
+      "a": "island",
+      "b": "island",
+      "result": "continent"
+    },
+    {
+      "a": "island",
+      "b": "tree",
+      "result": "palm_tree"
+    },
+    {
+      "a": "knowledge",
+      "b": "robot",
+      "result": "ai"
+    },
+    {
+      "a": "knowledge",
+      "b": "star",
+      "result": "magic"
+    },
+    {
+      "a": "knowledge",
+      "b": "stone",
+      "result": "temple"
+    },
+    {
+      "a": "knowledge",
+      "b": "tool",
+      "result": "science"
+    },
+    {
+      "a": "lake",
+      "b": "lake",
+      "result": "sea"
+    },
+    {
+      "a": "lake",
+      "b": "mud",
+      "result": "swamp"
+    },
+    {
+      "a": "lake",
+      "b": "volcano",
+      "result": "hot_spring"
+    },
+    {
+      "a": "lake",
+      "b": "water",
+      "result": "sea"
+    },
+    {
+      "a": "lake",
+      "b": "wood",
+      "result": "boat"
+    },
+    {
+      "a": "lava",
+      "b": "mountain",
+      "result": "volcano"
+    },
+    {
+      "a": "lava",
+      "b": "water",
+      "result": "stone"
+    },
+    {
+      "a": "lava",
+      "b": "wind",
+      "result": "obsidian"
+    },
+    {
+      "a": "leaf",
+      "b": "steam",
+      "result": "tea"
+    },
+    {
+      "a": "leaf",
+      "b": "water",
+      "result": "tea"
+    },
+    {
+      "a": "lens",
+      "b": "light",
+      "result": "camera"
+    },
+    {
+      "a": "lens",
+      "b": "science",
+      "result": "microscope"
+    },
+    {
+      "a": "lens",
+      "b": "star",
+      "result": "telescope"
+    },
+    {
+      "a": "library",
+      "b": "school",
+      "result": "university"
+    },
+    {
+      "a": "life",
+      "b": "microscope",
+      "result": "dna"
+    },
+    {
+      "a": "life",
+      "b": "mud",
+      "result": "bacteria"
+    },
+    {
+      "a": "life",
+      "b": "planet",
+      "result": "alien"
+    },
+    {
+      "a": "life",
+      "b": "sea",
+      "result": "fish"
+    },
+    {
+      "a": "life",
+      "b": "sky",
+      "result": "bird"
+    },
+    {
+      "a": "life",
+      "b": "space",
+      "result": "alien"
+    },
+    {
+      "a": "life",
+      "b": "stone",
+      "result": "egg"
+    },
+    {
+      "a": "life",
+      "b": "swamp",
+      "result": "frog"
+    },
+    {
+      "a": "life",
+      "b": "water",
+      "result": "plankton"
+    },
+    {
+      "a": "light",
+      "b": "paper",
+      "result": "lantern"
+    },
+    {
+      "a": "light",
+      "b": "radio",
+      "result": "television"
+    },
+    {
+      "a": "light",
+      "b": "rain",
+      "result": "rainbow"
+    },
+    {
+      "a": "light",
+      "b": "sea",
+      "result": "lighthouse"
+    },
+    {
+      "a": "light",
+      "b": "wind",
+      "result": "sky"
+    },
+    {
+      "a": "lightning",
+      "b": "metal",
+      "result": "copper"
+    },
+    {
+      "a": "lightning",
+      "b": "night",
+      "result": "aurora"
+    },
+    {
+      "a": "lightning",
+      "b": "ocean",
+      "result": "life"
+    },
+    {
+      "a": "lightning",
+      "b": "sand",
+      "result": "glass"
+    },
+    {
+      "a": "lightning",
+      "b": "wind",
+      "result": "thunder"
+    },
+    {
+      "a": "lizard",
+      "b": "time",
+      "result": "dinosaur"
+    },
+    {
+      "a": "lizard",
+      "b": "water",
+      "result": "turtle"
+    },
+    {
+      "a": "magic",
+      "b": "mirror",
+      "result": "portal"
+    },
+    {
+      "a": "magic",
+      "b": "science",
+      "result": "alchemy"
+    },
+    {
+      "a": "magic",
+      "b": "water",
+      "result": "potion"
+    },
+    {
+      "a": "magnet",
+      "b": "metal",
+      "result": "compass"
+    },
+    {
+      "a": "magnet",
+      "b": "tool",
+      "result": "compass"
+    },
+    {
+      "a": "map",
+      "b": "star",
+      "result": "constellation"
+    },
+    {
+      "a": "metal",
+      "b": "moon",
+      "result": "silver"
+    },
+    {
+      "a": "metal",
+      "b": "space",
+      "result": "satellite"
+    },
+    {
+      "a": "metal",
+      "b": "steam",
+      "result": "steam_engine"
+    },
+    {
+      "a": "metal",
+      "b": "stone",
+      "result": "blade"
+    },
+    {
+      "a": "metal",
+      "b": "sun",
+      "result": "gold"
+    },
+    {
+      "a": "metal",
+      "b": "time",
+      "result": "clock"
+    },
+    {
+      "a": "metal",
+      "b": "water",
+      "result": "rust"
+    },
+    {
+      "a": "metal",
+      "b": "wood",
+      "result": "shield"
+    },
+    {
+      "a": "microchip",
+      "b": "steel",
+      "result": "robot"
+    },
+    {
+      "a": "microchip",
+      "b": "television",
+      "result": "computer"
+    },
+    {
+      "a": "milk",
+      "b": "pressure",
+      "result": "butter"
+    },
+    {
+      "a": "milk",
+      "b": "sugar",
+      "result": "chocolate"
+    },
+    {
+      "a": "milk",
+      "b": "time",
+      "result": "cheese"
+    },
+    {
+      "a": "monkey",
+      "b": "time",
+      "result": "human"
+    },
+    {
+      "a": "moon",
+      "b": "sky",
+      "result": "night"
+    },
+    {
+      "a": "moon",
+      "b": "sun",
+      "result": "eclipse"
+    },
+    {
+      "a": "mountain",
+      "b": "mountain",
+      "result": "valley"
+    },
+    {
+      "a": "mountain",
+      "b": "ocean",
+      "result": "cliff"
+    },
+    {
+      "a": "mountain",
+      "b": "rain",
+      "result": "river"
+    },
+    {
+      "a": "mountain",
+      "b": "river",
+      "result": "waterfall"
+    },
+    {
+      "a": "mountain",
+      "b": "snow",
+      "result": "glacier"
+    },
+    {
+      "a": "mountain",
+      "b": "stone",
+      "result": "cave"
+    },
+    {
+      "a": "mountain",
+      "b": "water",
+      "result": "river"
+    },
+    {
+      "a": "mud",
+      "b": "plant",
+      "result": "swamp"
+    },
+    {
+      "a": "mud",
+      "b": "sand",
+      "result": "clay"
+    },
+    {
+      "a": "mud",
+      "b": "stone",
+      "result": "clay"
+    },
+    {
+      "a": "mushroom",
+      "b": "water",
+      "result": "soup"
+    },
+    {
+      "a": "music",
+      "b": "wood",
+      "result": "guitar"
+    },
+    {
+      "a": "nation",
+      "b": "planet",
+      "result": "world"
+    },
+    {
+      "a": "night",
+      "b": "planet",
+      "result": "moon"
+    },
+    {
+      "a": "night",
+      "b": "plant",
+      "result": "mushroom"
+    },
+    {
+      "a": "night",
+      "b": "sky",
+      "result": "space"
+    },
+    {
+      "a": "night",
+      "b": "star",
+      "result": "constellation"
+    },
+    {
+      "a": "ocean",
+      "b": "plant",
+      "result": "seaweed"
+    },
+    {
+      "a": "ocean",
+      "b": "sand",
+      "result": "beach"
+    },
+    {
+      "a": "ocean",
+      "b": "ship",
+      "result": "submarine"
+    },
+    {
+      "a": "ocean",
+      "b": "stone",
+      "result": "cliff"
+    },
+    {
+      "a": "ocean",
+      "b": "storm",
+      "result": "hurricane"
+    },
+    {
+      "a": "octopus",
+      "b": "water",
+      "result": "ink"
+    },
+    {
+      "a": "oil",
+      "b": "pressure",
+      "result": "plastic"
+    },
+    {
+      "a": "oil",
+      "b": "science",
+      "result": "plastic"
+    },
+    {
+      "a": "paper",
+      "b": "paper",
+      "result": "book"
+    },
+    {
+      "a": "planet",
+      "b": "rocket",
+      "result": "satellite"
+    },
+    {
+      "a": "planet",
+      "b": "rust",
+      "result": "mars"
+    },
+    {
+      "a": "planet",
+      "b": "stone",
+      "result": "asteroid"
+    },
+    {
+      "a": "planet",
+      "b": "sun",
+      "result": "solar_system"
+    },
+    {
+      "a": "plankton",
+      "b": "water",
+      "result": "fish"
+    },
+    {
+      "a": "plant",
+      "b": "plant",
+      "result": "tree"
+    },
+    {
+      "a": "plant",
+      "b": "pressure",
+      "result": "coal"
+    },
+    {
+      "a": "plant",
+      "b": "sand",
+      "result": "cactus"
+    },
+    {
+      "a": "plant",
+      "b": "science",
+      "result": "medicine"
+    },
+    {
+      "a": "plant",
+      "b": "sea",
+      "result": "seaweed"
+    },
+    {
+      "a": "plant",
+      "b": "soil",
+      "result": "tree"
+    },
+    {
+      "a": "plant",
+      "b": "stone",
+      "result": "moss"
+    },
+    {
+      "a": "plant",
+      "b": "sun",
+      "result": "flower"
+    },
+    {
+      "a": "plant",
+      "b": "water",
+      "result": "algae"
+    },
+    {
+      "a": "plant",
+      "b": "wind",
+      "result": "leaf"
+    },
+    {
+      "a": "pressure",
+      "b": "star",
+      "result": "black_hole"
+    },
+    {
+      "a": "pressure",
+      "b": "stone",
+      "result": "crystal"
+    },
+    {
+      "a": "pressure",
+      "b": "storm",
+      "result": "tornado"
+    },
+    {
+      "a": "pressure",
+      "b": "water",
+      "result": "ice"
+    },
+    {
+      "a": "pressure",
+      "b": "wood",
+      "result": "coal"
+    },
+    {
+      "a": "puddle",
+      "b": "puddle",
+      "result": "lake"
+    },
+    {
+      "a": "puddle",
+      "b": "water",
+      "result": "lake"
+    },
+    {
+      "a": "rain",
+      "b": "rain",
+      "result": "flood"
+    },
+    {
+      "a": "rain",
+      "b": "river",
+      "result": "flood"
+    },
+    {
+      "a": "rain",
+      "b": "sun",
+      "result": "rainbow"
+    },
+    {
+      "a": "rain",
+      "b": "wind",
+      "result": "snow"
+    },
+    {
+      "a": "river",
+      "b": "steel",
+      "result": "bridge"
+    },
+    {
+      "a": "river",
+      "b": "valley",
+      "result": "canyon"
+    },
+    {
+      "a": "river",
+      "b": "wood",
+      "result": "bridge"
+    },
+    {
+      "a": "robot",
+      "b": "robot",
+      "result": "automaton"
+    },
+    {
+      "a": "rocket",
+      "b": "star",
+      "result": "spaceship"
+    },
+    {
+      "a": "sand",
+      "b": "sand",
+      "result": "desert"
+    },
+    {
+      "a": "sand",
+      "b": "science",
+      "result": "silicon"
+    },
+    {
+      "a": "sand",
+      "b": "sea",
+      "result": "beach"
+    },
+    {
+      "a": "sand",
+      "b": "sun",
+      "result": "desert"
+    },
+    {
+      "a": "sand",
+      "b": "swamp",
+      "result": "lizard"
+    },
+    {
+      "a": "sand",
+      "b": "temple",
+      "result": "pyramid"
+    },
+    {
+      "a": "sand",
+      "b": "wind",
+      "result": "sandstorm"
+    },
+    {
+      "a": "sculpture",
+      "b": "water",
+      "result": "fountain"
+    },
+    {
+      "a": "sea",
+      "b": "sea",
+      "result": "ocean"
+    },
+    {
+      "a": "sea",
+      "b": "sun",
+      "result": "salt"
+    },
+    {
+      "a": "sea",
+      "b": "tornado",
+      "result": "hurricane"
+    },
+    {
+      "a": "sea",
+      "b": "volcano",
+      "result": "island"
+    },
+    {
+      "a": "sea",
+      "b": "water",
+      "result": "ocean"
+    },
+    {
+      "a": "seaweed",
+      "b": "stone",
+      "result": "coral"
+    },
+    {
+      "a": "seed",
+      "b": "water",
+      "result": "coffee"
+    },
+    {
+      "a": "sheep",
+      "b": "tool",
+      "result": "wool"
+    },
+    {
+      "a": "ship",
+      "b": "sword",
+      "result": "pirate"
+    },
+    {
+      "a": "silicon",
+      "b": "sun",
+      "result": "solar_panel"
+    },
+    {
+      "a": "silicon",
+      "b": "wire",
+      "result": "microchip"
+    },
+    {
+      "a": "sky",
+      "b": "star",
+      "result": "space"
+    },
+    {
+      "a": "sky",
+      "b": "stone",
+      "result": "moon"
+    },
+    {
+      "a": "sky",
+      "b": "sun",
+      "result": "day"
+    },
+    {
+      "a": "snow",
+      "b": "snow",
+      "result": "snowman"
+    },
+    {
+      "a": "snow",
+      "b": "storm",
+      "result": "blizzard"
+    },
+    {
+      "a": "snow",
+      "b": "sugar",
+      "result": "ice_cream"
+    },
+    {
+      "a": "snow",
+      "b": "wind",
+      "result": "blizzard"
+    },
+    {
+      "a": "soap",
+      "b": "water",
+      "result": "bubble"
+    },
+    {
+      "a": "soap",
+      "b": "wind",
+      "result": "bubble"
+    },
+    {
+      "a": "software",
+      "b": "television",
+      "result": "video_game"
+    },
+    {
+      "a": "soil",
+      "b": "water",
+      "result": "plant"
+    },
+    {
+      "a": "solar_system",
+      "b": "star",
+      "result": "galaxy"
+    },
+    {
+      "a": "space",
+      "b": "stone",
+      "result": "meteor"
+    },
+    {
+      "a": "space",
+      "b": "sun",
+      "result": "star"
+    },
+    {
+      "a": "star",
+      "b": "star",
+      "result": "galaxy"
+    },
+    {
+      "a": "steam",
+      "b": "water",
+      "result": "mist"
+    },
+    {
+      "a": "steam",
+      "b": "wind",
+      "result": "cloud"
+    },
+    {
+      "a": "steam_engine",
+      "b": "steel",
+      "result": "train"
+    },
+    {
+      "a": "steel",
+      "b": "whale",
+      "result": "submarine"
+    },
+    {
+      "a": "stone",
+      "b": "tree",
+      "result": "wood"
+    },
+    {
+      "a": "stone",
+      "b": "water",
+      "result": "sand"
+    },
+    {
+      "a": "stone",
+      "b": "wheat",
+      "result": "flour"
+    },
+    {
+      "a": "stone",
+      "b": "wheel",
+      "result": "road"
+    },
+    {
+      "a": "stone",
+      "b": "wind",
+      "result": "sand"
+    },
+    {
+      "a": "storm",
+      "b": "wind",
+      "result": "tornado"
+    },
+    {
+      "a": "sun",
+      "b": "tree",
+      "result": "fruit"
+    },
+    {
+      "a": "tool",
+      "b": "tree",
+      "result": "wood"
+    },
+    {
+      "a": "tool",
+      "b": "wood",
+      "result": "wheel"
+    },
+    {
+      "a": "tool",
+      "b": "wool",
+      "result": "cloth"
+    },
+    {
+      "a": "tree",
+      "b": "tree",
+      "result": "forest"
+    },
+    {
+      "a": "tree",
+      "b": "wind",
+      "result": "leaf"
+    },
+    {
+      "a": "village",
+      "b": "village",
+      "result": "city"
+    },
+    {
+      "a": "volcano",
+      "b": "water",
+      "result": "geyser"
+    },
+    {
+      "a": "wall",
+      "b": "wood",
+      "result": "house"
+    },
+    {
+      "a": "water",
+      "b": "water",
+      "result": "puddle"
+    },
+    {
+      "a": "water",
+      "b": "wind",
+      "result": "wave"
+    },
+    {
+      "a": "water",
+      "b": "wood",
+      "result": "paper"
+    },
+    {
+      "a": "wheel",
+      "b": "wheel",
+      "result": "bicycle"
+    },
+    {
+      "a": "wind",
+      "b": "wind",
+      "result": "pressure"
+    }
+  ]
+}

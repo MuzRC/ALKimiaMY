@@ -1,0 +1,213 @@
+====================================================================
+PANDUAN HANDOFF AI - PROJEK ALKimiaMY
+====================================================================
+
+[ARAHAN TETAP - DILARANG DIPADAM ATAU DIUBAH OLEH AI]
+1. Jana kod penuh untuk fail yang perlu diperbaiki dan simpan ke dalam folder zip sekali dengan laluan fail.
+2. Hanya bagi link download zip dalam chat dan jangan tunjuk kod. Fail panduan AI teks juga perlu dikemaskini setiap kali fail zip dijana.
+3. Jangan jana kod tanpa arahan.
+4. Bagi arahan termux git pull, rebase dan git push supaya tiada error masa push fail melalui termux.
+5. Sentiasa semak fail yang diperlukan dan minta pengguna bagi fail jika tiada dengan memberikan arahan termux salin fail ke folder download telefon.
+6. Jika kerja jana fail terlalu panjang sentiasa guna cara jana berfasa dan maklumkan kepada pengguna, semasa kerja berfasa jangan jana fail dari fasa sebelumnya kecuali jika ada fail perlu diubah.
+7. Sentiasa rekod senarai kerja yang sudah dilaksanakan, yang sedang dilaksanakan dan yang dalam perancangan untuk dilaksanakan.
+
+*Arahan ini dilarang dipadam.*
+
+====================================================================
+[PROFIL & KEPUTUSAN SENI BINA PROJEK]
+====================================================================
+- Nama Aplikasi   : ALKimiaMY
+- Repositori      : https://github.com/MuzRC/ALKimiaMY (branch: main)
+- Package Name    : com.muzrc.alkimiamy
+- Pembangun       : Musa Bin Sarudin (MuzRC)
+- Fail Handoff    : handoff.txt
+- Sasaran Android : WAJIB serasi Android 8.0 (API 26) ke atas (minSdk = 26,
+                    compileSdk = 34, targetSdk = 34). Semua JS ditulis dalam
+                    ES2017 selamat (tanpa ?., ??, replaceAll), WebGL 1 (GLSL ES 1.00)
+                    + fallback kanvas 2D automatik, dan CSS bebas flexbox gap &
+                    backdrop-filter untuk WebView Android 8.
+- Bahasa          : 1 BAHASA SAHAJA — US English (data, resipi, prompt AI, dan
+                    seluruh antaramuka/tetapan UI). Tiada LocaleHelper.kt dan
+                    tiada values-ms/strings.xml; resourceConfigurations = ["en"].
+- Gaya Visual     : GAYA HIBRID — kad elemen 2D HTML/CSS tajam (segi empat bucu
+                    lembut ~12px, warna aksen kategori lembut, ikon Pilihan 1:
+                    emoji klasik serasi Android 8 + fallback kategori) + latar
+                    buruj & partikel letupan 3D WebGL 1 ringan melalui enjin mikro
+                    serasi Three.js dalam vendor/three.min.js (drop-in compatible
+                    dengan three.min.js rasmi r128-r152) + fallback kanvas 2D
+                    automatik dalam scene3d.js.
+- Tema & Tipografi: Dwi-tema (Clean Lab / Cosmic Night), susun atur responsif
+                    (telefon potret & tablet landscape 2 lajur). Had lantai saiz
+                    tulisan >=13px (tiada teks halus), teks cip 15.5px,
+                    sasaran sentuh >=44px, serta suis Text Size: Normal/Large (+15%).
+- Susun Atur UI   : * Bar Atas: [Avatar+Badge] ALKimiaMY · X found  [● AI/Offline]
+                    * Kanvas Kerja 3D Tengah (~58%) + Workspace Auto-Save
+                    * Bar Alat Terapung: Kiri [☰ Menu][📖 Collection];
+                      Kanan [💡 Hint][⊞ Auto-Tidy][🧹 Sweep+Undo][🔊 Sound]
+                    * Laci Bawah (~40%): [✨][Time/Name/Cat ↓][Search][🗑️]
+                    * Ketuk Avatar -> Panel 2 Tab: (Profile | Medals)
+                    * Ketuk [📖]   -> Panel berasingan: Collection (Ensiklopedia)
+                    * Ketuk [☰]    -> Panel berasingan: Settings
+- Enjin Kombinasi : MOD HIBRID + BYOK (Bring Your Own Key) TANPA HAD BUATAN
+                    1) Offline  : 300 elemen klasik global & 458 resipi unik
+                                  (assets/web/data/recipes.json — 100% boleh
+                                  dicapai dari 4 asas, bebas pendua & emoji
+                                  selamat Android 8).
+                    2) Cache    : Kombinasi baharu disimpan kekal dalam Room/SQLite
+                    3) Online AI: Kunci Gemini milik pengguna disimpan berenkripsi
+                                  melalui AndroidKeyStore AES-256-GCM (ApiKeyStore.kt)
+                                  dan dihantar melalui header x-goog-api-key.
+                                  Medan Model Name boleh disunting manual + Test Key.
+                                  Tiada had harian buatan; apabila server menolak
+                                  (401/403/404/429/5xx/timeout/offline), enjin automatik
+                                  pindah ke mod Offline + notis ringkas.
+- Anti-Duplicate  : 1) pairKey kanonik tersusun abjad: min(idA,idB) + "::" + max(idA,idB)
+                    2) Kunci in-flight CompletableDeferred per pairKey dalam RAM
+                    3) normalizedKey (huruf kecil, buang the/a/an, sengkang & ruang)
+                       dengan indeks UNIQUE & OnConflictStrategy.IGNORE dalam Room
+                    4) Peta alias US/UK & sinonim ringkas (cth. vapour->vapor)
+                    5) Semakan singular selamat (hanya cantum jika bentuk tunggal wujud)
+                    6) Validasi skrip automatik ke atas recipes.json lulus 100%
+                    7) Koleksi laci UI guna Map berasaskan id (elak paparan berganda)
+- Audio (SFX)     : Sintetik moden melalui Web Audio API (sfx.js) — tanpa fail audio
+                    dalam APK. Bandpass noise foley, variasi pitch ±4.5%, bunyi
+                    ikut kategori, kord hangat, DynamicsCompressorNode, gema bilik
+                    nipis & buka kunci AudioContext pada sentuhan pertama Android 8.
+- Profil & Medal  : * 100% lokal (tiada login/server luar).
+                    * 16 avatar emoji klasik + 6 bingkai avatar ikut jumlah tier ditebus.
+                    * Nama panggilan boleh ditukar SEKALI SAHAJA (modal pengesahan
+                      sebelum kunci isNameLocked = true; Reset Progress membuka semula).
+                    * 8 Rank jangka panjang: Novice (0) -> Mythic Creator (5,000+).
+                    * 18 laluan Rak Medal bertingkat (Bronze -> Silver -> Gold ->
+                      Platinum -> Mythic = 90 tier) dengan SVG medal berevolusi,
+                      animasi pusingan naik logam, bar kemajuan X/Y, Claim & Claim All.
+                    * Share Lab Card (kongsi ringkasan kad profil melalui Android Share).
+- Backup & Hint   : Eksport/Import JSON melalui Android SAF (kunci API BYOK dikecualikan)
+                    + sistem Hint offline.
+- Kemas Kini APK  : Muat turun latar belakang (ApkDownloadService foreground service +
+                    PARTIAL_WAKE_LOCK + sokongan HTTPS redirect berbilang lompatan +
+                    pengesahan kepala fail APK PK\x03\x04) & pasang dalam app
+                    (FileProvider + REQUEST_INSTALL_PACKAGES), lengkap butang sandaran
+                    Open in Browser jika kebenaran ditolak atau gagal.
+- GitHub Secrets  : Untuk tandatangan APK: KEYSTORE_BASE64, KEY_ALIAS,
+                    STORE_PASSWORD, KEY_PASSWORD.
+                    NOTA: GEMINI_API_KEY tidak lagi digunakan dalam workflow/APK (BYOK).
+- Strategi Push   : Semua 6 pakej zip (Fasa 1 hingga Fasa 6) telah siap dijana untuk
+                    diekstrak mengikut urutan (phase1 -> phase6) dan di-push sekali jalan
+                    ke branch main MuzRC/ALKimiaMY.
+
+====================================================================
+[STRUKTUR FAIL PROJEK - TIDAK BOLEH DIPADAM / DIUBAH OLEH AI KECUALI JIKA ADA FAIL YANG DIPADAM ATAU DIUBAH]
+====================================================================
+.
+├── .github
+│   └── workflows
+│       └── build-apk.yml                        [SUDAH DIJANA - Fasa 6]
+├── handoff.txt                                  [SUDAH DIJANA - Fasa 6]
+├── README.md                                    [SUDAH DIJANA - Fasa 6]
+├── version.json                                 [AUTO-DIJANA CI]
+├── build.gradle.kts                             [SUDAH DIJANA - Fasa 1]
+├── gradle
+│   └── libs.versions.toml                       [SUDAH DIJANA - Fasa 1]
+├── gradle.properties                            [SUDAH DIJANA - Fasa 1]
+├── settings.gradle.kts                          [SUDAH DIJANA - Fasa 1]
+└── app
+    ├── build.gradle.kts                         [SUDAH DIJANA - Fasa 1]
+    ├── proguard-rules.pro                       [SUDAH DIJANA - Fasa 1]
+    └── src
+        └── main
+            ├── AndroidManifest.xml              [SUDAH DIJANA - Fasa 6]
+            ├── assets
+            │   └── web
+            │       ├── index.html               [SUDAH DIJANA - Fasa 4]
+            │       ├── css
+            │       │   └── style.css            [SUDAH DIJANA - Fasa 4]
+            │       ├── js
+            │       │   ├── app.js               [SUDAH DIJANA - Fasa 4]
+            │       │   ├── bridge.js            [SUDAH DIJANA - Fasa 4]
+            │       │   ├── drag-drop.js         [SUDAH DIJANA - Fasa 4]
+            │       │   ├── icons.js             [SUDAH DIJANA - Fasa 4]
+            │       │   ├── sfx.js               [SUDAH DIJANA - Fasa 4]
+            │       │   ├── scene3d.js           [SUDAH DIJANA - Fasa 5]
+            │       │   └── vendor
+            │       │       └── three.min.js     [SUDAH DIJANA - Fasa 5]
+            │       └── data
+            │           └── recipes.json         [SUDAH DIJANA - Fasa 4]
+            ├── java
+            │   └── com
+            │       └── muzrc
+            │           └── alkimiamy
+            │               ├── ALKimiaApp.kt                        [SUDAH DIJANA - Fasa 6]
+            │               ├── MainActivity.kt                      [SUDAH DIJANA - Fasa 3]
+            │               ├── bridge
+            │               │   └── GameJsBridge.kt                  [SUDAH DIJANA - Fasa 3]
+            │               ├── core
+            │               │   ├── achievement
+            │               │   │   ├── AchievementDefinitions.kt    [SUDAH DIJANA - Fasa 2]
+            │               │   │   └── AchievementManager.kt        [SUDAH DIJANA - Fasa 2]
+            │               │   ├── ai
+            │               │   │   └── GeminiCraftClient.kt         [SUDAH DIJANA - Fasa 2]
+            │               │   ├── backup
+            │               │   │   └── BackupManager.kt             [SUDAH DIJANA - Fasa 2]
+            │               │   ├── craft
+            │               │   │   ├── HybridCraftEngine.kt         [SUDAH DIJANA - Fasa 2]
+            │               │   │   └── TextNormalizer.kt            [SUDAH DIJANA - Fasa 2]
+            │               │   ├── haptics
+            │               │   │   └── HapticManager.kt             [SUDAH DIJANA - Fasa 3]
+            │               │   ├── security
+            │               │   │   └── ApiKeyStore.kt               [SUDAH DIJANA - Fasa 2]
+            │               │   └── updater
+            │               │       └── GitHubUpdateManager.kt       [SUDAH DIJANA - Fasa 6]
+            │               ├── data
+            │               │   ├── local
+            │               │   │   ├── CraftDao.kt                  [SUDAH DIJANA - Fasa 2]
+            │               │   │   ├── CraftDatabase.kt             [SUDAH DIJANA - Fasa 2]
+            │               │   │   └── CraftEntities.kt             [SUDAH DIJANA - Fasa 2]
+            │               │   └── repository
+            │               │       └── GameRepository.kt            [SUDAH DIJANA - Fasa 2]
+            │               └── service
+            │                   └── ApkDownloadService.kt            [SUDAH DIJANA - Fasa 6]
+            └── res
+                ├── drawable
+                │   ├── ic_launcher_background.xml                   [SUDAH DIJANA - Fasa 1]
+                │   └── ic_launcher_foreground.xml                   [SUDAH DIJANA - Fasa 1]
+                ├── mipmap-anydpi-v26
+                │   ├── ic_launcher.xml                              [SUDAH DIJANA - Fasa 1]
+                │   └── ic_launcher_round.xml                        [SUDAH DIJANA - Fasa 1]
+                ├── values
+                │   ├── colors.xml                                   [SUDAH DIJANA - Fasa 1]
+                │   ├── strings.xml                                  [SUDAH DIJANA - Fasa 1]
+                │   └── themes.xml                                   [SUDAH DIJANA - Fasa 1]
+                ├── values-night
+                │   └── themes.xml                                   [SUDAH DIJANA - Fasa 1]
+                └── xml
+                    └── file_paths.xml                               [SUDAH DIJANA - Fasa 6]
+====================================================================
+[TAMAT STRUKTUR FAIL PROJEK]
+====================================================================
+
+====================================================================
+REKOD SENARAI KERJA (WAJIB DIKEMASKINI)
+====================================================================
+
+### 1. SUDAH DILAKSANAKAN
+- Fasa 1 (Asas Projek, Gradle, Manifest, Ikon & Tema) SIAP DIJANA dalam ALKimiaMY-phase1.zip (17 fail).
+- Fasa 2 (Data Room, Keselamatan BYOK, Anti-Duplicate, Gemini REST Client, Enjin Hibrid, Pencapaian & Backup) SIAP DIJANA dalam ALKimiaMY-phase2.zip (12 fail).
+- Fasa 3 (Cangkerang Android WebView, Jambatan JS & Haptik) SIAP DIJANA dalam ALKimiaMY-phase3.zip (4 fail).
+- Fasa 4 (UI HTML5/CSS, SFX Sintetik Web Audio, Ikon SVG Medal 5 Logam, Drag-Drop & 300 Elemen / 458 Resipi Klasik Global) SIAP DIJANA dalam ALKimiaMY-phase4.zip (9 fail).
+- Fasa 5 (Lapisan Visual 3D WebGL 1 & Fallback Kanvas 2D) SIAP DIJANA dalam ALKimiaMY-phase5.zip (3 fail).
+- Fasa 6 (Muat Turun APK Latar Belakang, Pemasang Dalam App, Workflow CI BYOK & Dokumentasi) SIAP DIJANA dalam ALKimiaMY-phase6.zip (8 fail):
+  * app/src/main/res/xml/file_paths.xml: Laluan selamat FileProvider untuk cache/updates/.
+  * app/src/main/java/com/muzrc/alkimiamy/service/ApkDownloadService.kt: Foreground service (dataSync) dengan PARTIAL_WAKE_LOCK, sokongan berbilang lompatan HTTPS redirect (GitHub Releases), pengesahan kepala fail APK (PK\x03\x04), notifikasi kemajuan masa nyata, dan siaran acara updateProgress ke WebView.
+  * app/src/main/java/com/muzrc/alkimiamy/core/updater/GitHubUpdateManager.kt: Pelaksanaan AppUpdateDelegate untuk semakan version.json, pelancaran ApkDownloadService, dan pemasangan dalam app melalui FileProvider + semakan canRequestPackageInstalls().
+  * app/src/main/java/com/muzrc/alkimiamy/ALKimiaApp.kt (dikemaskini): Mendaftarkan saluran notifikasi kemas kini dan menyambungkan UpdateDelegateHolder.delegate.
+  * app/src/main/AndroidManifest.xml (dikemaskini): Mendaftarkan ApkDownloadService (foregroundServiceType=dataSync) dan androidx.core.content.FileProvider.
+  * .github/workflows/build-apk.yml (versi akhir BYOK): Membuang suntikan GEMINI_API_KEY, mengekalkan 4 secret tandatangan, formula versi 1.(commit/100).(commit%100), pembersihan keystore automatik, auto-release GitHub & auto-push version.json.
+  * README.md & handoff.txt dikemaskini penuh dengan semakan rentas-fasa menyeluruh (Fasa 1 hingga Fasa 6).
+
+### 2. SEDANG DILAKSANAKAN
+- Pengguna mengekstrak kesemua 6 fail zip (ALKimiaMY-phase1.zip hingga ALKimiaMY-phase6.zip) mengikut urutan dalam Termux dan melaksanakan push sekali jalan ke branch main MuzRC/ALKimiaMY untuk mencetuskan binaan APK pertama di GitHub Actions.
+
+### 3. DALAM PERANCANGAN
+- Menyemak log kompilasi binaan pertama GitHub Actions dan mengesahkan APK bertandatangan (ALKimiaMY-vX.Y.Z-signed.apk) serta version.json berjaya diterbitkan.
+- Ujian pemasangan & prestasi menyeluruh pada telefon Realme 9i dan tablet Android 8 (drag-drop, Mod Hibrid BYOK, fallback 2D/WebGL 1, audio SFX, Profile/Medals, Backup SAF, dan semak kemas kini dalam app).

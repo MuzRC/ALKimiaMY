@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Soft alchemy glow behind flask -->
+    <path android:pathData="M54,58m-24,0a24,24 0,1 1,48 0a24,24 0,1 1,-48 0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="54"
+                android:centerY="58"
+                android:gradientRadius="24"
+                android:type="radial">
+                <item
+                    android:color="#4022D3EE"
+                    android:offset="0.0" />
+                <item
+                    android:color="#0022D3EE"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Flask outer glass body -->
+    <path
+        android:fillColor="#26FFFFFF"
+        android:strokeColor="#FFE2E8F0"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M48,34 L60,34 L60,46 L73,69 C75,72.5 72.5,77 68.5,77 L39.5,77 C35.5,77 33,72.5 35,69 L48,46 Z" />
+
+    <!-- Flask rim -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFF8FAFC"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:pathData="M44.5,33 L63.5,33" />
+
+    <!-- Glowing liquid inside flask -->
+    <path android:pathData="M42.8,59 C47,56 53,62 59,58.5 C61.5,57 63.5,57.5 65.5,59 L70.2,67.8 C71.6,70.4 69.8,74 66.8,74 L41.2,74 C38.2,74 36.4,70.4 37.8,67.8 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="66"
+                android:endY="74"
+                android:startX="42"
+                android:startY="57"
+                android:type="linear">
+                <item
+                    android:color="#FF22D3EE"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FF6366F1"
+                    android:offset="0.65" />
+                <item
+                    android:color="#FFFBBF24"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Bubbles in liquid -->
+    <path
+        android:fillColor="#CCFFFFFF"
+        android:pathData="M48,66m-2.1,0a2.1,2.1 0,1 1,4.2 0a2.1,2.1 0,1 1,-4.2 0" />
+    <path
+        android:fillColor="#AAFFD166"
+        android:pathData="M59,64m-1.6,0a1.6,1.6 0,1 1,3.2 0a1.6,1.6 0,1 1,-3.2 0" />
+    <path
+        android:fillColor="#BB7BDFF2"
+        android:pathData="M54,70m-1.3,0a1.3,1.3 0,1 1,2.6 0a1.3,1.3 0,1 1,-2.6 0" />
+
+    <!-- Rising star sparks above neck -->
+    <path
+        android:fillColor="#FFFBBF24"
+        android:pathData="M65,24 L66.3,27.2 L69.5,28.5 L66.3,29.8 L65,33 L63.7,29.8 L60.5,28.5 L63.7,27.2 Z" />
+    <path
+        android:fillColor="#FF22D3EE"
+        android:pathData="M43,26 L43.9,28.1 L46,29 L43.9,29.9 L43,32 L42.1,29.9 L40,29 L42.1,28.1 Z" />
+    <path
+        android:fillColor="#FFF8FAFC"
+        android:pathData="M54,23m-1.8,0a1.8,1.8 0,1 1,3.6 0a1.8,1.8 0,1 1,-3.6 0" />
+</vector>

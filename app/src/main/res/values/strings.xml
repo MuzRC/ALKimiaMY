@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ALKimiaMY</string>
+
+    <!-- WebView shell / error fallbacks -->
+    <string name="error_webview_missing">WebView is unavailable on this device. Please update Android System WebView to play ALKimiaMY.</string>
+    <string name="error_load_failed">Could not load the lab interface. Please restart the app.</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
+
+    <!-- Backup & Share -->
+    <string name="backup_export_title">Export ALKimiaMY Backup</string>
+    <string name="backup_import_title">Import ALKimiaMY Backup</string>
+    <string name="backup_export_success">Backup saved successfully.</string>
+    <string name="backup_export_failed">Failed to save backup file.</string>
+    <string name="backup_import_success">Backup restored successfully.</string>
+    <string name="backup_import_failed">Invalid or corrupted backup file.</string>
+    <string name="share_lab_card_title">Share Lab Card</string>
+    <string name="share_lab_card_subject">My ALKimiaMY Lab Card</string>
+
+    <!-- In-app updater & background downloader (Phase 6) -->
+    <string name="update_channel_name">App Updates</string>
+    <string name="update_channel_desc">Shows download progress for ALKimiaMY APK updates.</string>
+    <string name="update_available_title">Update Available</string>
+    <string name="update_up_to_date">You are on the latest version.</string>
+    <string name="update_check_failed">Could not check for updates. Verify your internet connection.</string>
+    <string name="update_download_action">Download &amp; Install</string>
+    <string name="update_install_action">Install APK</string>
+    <string name="update_open_browser">Open in Browser</string>
+    <string name="update_later_action">Later</string>
+    <string name="update_downloading_title">Downloading ALKimiaMY update...</string>
+    <string name="update_download_complete">Update downloaded. Tap to install.</string>
+    <string name="update_download_failed">Update download failed. You can open it in your browser instead.</string>
+    <string name="update_install_permission_needed">Allow installing unknown apps for ALKimiaMY to complete the update.</string>
+</resources>
