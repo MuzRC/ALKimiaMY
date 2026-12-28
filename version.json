@@ -1,0 +1,6 @@
+{
+  "latestVersion": "1.0.3",
+  "versionCode": 3,
+  "releaseNotes": "fix(ci): bersih perubahan sementara gradle sebelum rebase version.json",
+  "downloadUrl": "https://github.com/MuzRC/ALKimiaMY/releases/download/v1.0.3/ALKimiaMY-v1.0.3-signed.apk"
+}
